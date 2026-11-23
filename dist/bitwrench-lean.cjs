@@ -1,4 +1,4 @@
-/*! bitwrench-lean v2.1.16 | BSD-2-Clause | https://deftio.github.io/bitwrench/pages */
+/*! bitwrench-lean v2.1.17 | BSD-2-Clause | https://deftio.github.io/bitwrench/pages */
 'use strict';
 
 var _documentCurrentScript = typeof document !== 'undefined' ? document.currentScript : null;
@@ -8,7 +8,7 @@ var _documentCurrentScript = typeof document !== 'undefined' ? document.currentS
  */
 
 const VERSION_INFO = {
-  version: '2.1.16',
+  version: '2.1.17',
   name: 'bitwrench',
   license: 'BSD-2-Clause',
   buildDate: '2026-11-23'

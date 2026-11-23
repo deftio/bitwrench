@@ -1,4 +1,4 @@
-/*! bitwrench-verify v2.1.16 | BSD-2-Clause | https://deftio.github.io/bitwrench/pages */
+/*! bitwrench-verify v2.1.17 | BSD-2-Clause | https://deftio.github.io/bitwrench/pages */
 'use strict';
 
 Object.defineProperty(exports, '__esModule', { value: true });

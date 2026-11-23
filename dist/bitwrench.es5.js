@@ -1,4 +1,4 @@
-/*! bitwrench v2.1.16 | BSD-2-Clause | https://deftio.github.io/bitwrench/pages */
+/*! bitwrench v2.1.17 | BSD-2-Clause | https://deftio.github.io/bitwrench/pages */
 (function (global, factory) {
   typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory() :
   typeof define === 'function' && define.amd ? define(factory) :
@@ -190,7 +190,7 @@
    */
 
   var VERSION_INFO = {
-    version: '2.1.16',
+    version: '2.1.17',
     name: 'bitwrench',
     license: 'BSD-2-Clause',
     buildDate: '2026-11-23'
