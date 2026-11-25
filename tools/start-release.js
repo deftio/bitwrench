@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Start a new dev cycle: bump version, create feature branch, commit, push.
+ * Start a new dev cycle: bump version, create feature branch, commit. No push.
  *
  * Usage:
  *   npm run start-release -- "feature name"           # patch bump (DEFAULT)
@@ -194,6 +194,6 @@ console.log(`
   Version:  ${version}
 
   When done:
-    npm run release
-    git checkout main && git merge --squash ${branchName} && git commit -m "v<ver>: <desc>" && git push origin main
+    npm run release      (gates, then pushes ${branchName} as the release PR;
+                          GitHub squash-merges it when CI and CodeQL pass)
 `);

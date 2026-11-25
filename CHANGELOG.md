@@ -3,6 +3,107 @@
 All notable changes to bitwrench are documented here.
 Versions correspond to git tags and npm releases.
 
+## v2.1.17 (unreleased)
+The CodeQL scan that GitHub runs after a push to `main` now also runs on the
+developer's machine before the release, with the same engine, query suite and
+configuration, and the release refuses to proceed on a finding that is not
+answered in source. The five alerts the 2.1.16 scan left open are fixed. The
+code, tests and these notes were written with Claude Code; the review and the
+release are the maintainer's.
+
+### Fixed
+
+- **`bitwrench-verify` scanned a run of `<` once per `<`.** The inline-handler
+  pattern read `<[^>]*` before looking for the handler, so every `<` restarted
+  a scan to the end of the string: quadratic time on hostile raw content
+  (CodeQL js/polynomial-redos, alert #350). The class now excludes `<` as
+  well, which a tag cannot contain; 100,000 `<` went from seconds to a
+  millisecond. A test holds the bound and still expects `onerror=` at an
+  attribute boundary to be reported; it failed on the old pattern.
+- **bwserve's bare-directory redirect strips a leading backslash too.**
+  2.1.16 reduced `//sub` to one leading slash; browsers read `/\host/` the
+  same way, as a host (alert #273). A test for `GET /\sub` expects
+  `Location: /sub/` and got `/\sub/` on the old line.
+- **The sandbox page's action-handler table is a `Map`.** Handlers registered
+  by name were stored on a plain object and looked up by the name a message
+  carried (js/unvalidated-dynamic-method-call, alert #358). With a `Map`, a
+  name is only ever a key.
+- **Regex escapes in `tools/release.js` and `tools/drift-lint.js` are
+  complete.** Two sites escaped only `.` or only `$` before building a
+  `RegExp` from a version or a property name (alerts #356, #357); they and
+  three more with the same partial escape now escape every metacharacter.
+- **`tools/bw_deprecatedNames.js` is removed.** A 1.x name-mapping helper
+  with a missing `};` that nothing referenced; it never parsed, so CodeQL
+  skipped it and reported "could not process some files due to syntax
+  errors" on every scan since the first one in March. The badge sat on the
+  tool-status page where no release step looked.
+
+### Tooling
+
+- **`npm run codeql:local` runs GitHub's CodeQL scan on the working tree.**
+  `tools/codeql-local.sh` builds the database and runs the default
+  JavaScript code-scanning suite with `.github/codeql/codeql-config.yml`, the
+  same inputs as `.github/workflows/codeql-analysis.yml`; `tools/codeql-report.js`
+  prints each finding as `file:line  rule  message` and exits 1 if any has no
+  suppression. About 30 seconds on this repository. `npm run release` runs it
+  in the test step after drift-lint and skips it with a notice when the CodeQL
+  CLI is not installed (`brew install codeql`; free for public repositories),
+  as the gcc gate does without Docker. The scan on `main` stays as the
+  backstop. Before this, a finding introduced in release N was first seen
+  after N shipped and fixed in N+1: 2.1.16 closed eleven alerts that way and
+  introduced two. `tmp` and `coverage` join the config's ignore list so a
+  scratch copy of a source file does not double its findings, and `**/build`
+  keeps the embedded cmake examples' gitignored output, whose dependency
+  files end in `.ts`, out of the local scan. A file the extractor cannot
+  parse also fails the gate, listed as `file:line  extraction-error  message`;
+  before the fix above it reported two.
+- **Accepted findings are suppressed in source, with the reason.** The 29
+  alerts dismissed in the GitHub UI for 2.1.16 are now 27 `// codeql[rule]
+  reason` comments on the line above each finding (CodeQL's own
+  alert-suppression convention; the same-line form is not honoured): the
+  static server's path reads behind its containment guard, `bw.uuid()`'s
+  deliberate `Math.random`, the template-binding scanner over author-written
+  strings, Markdown table-cell escapes in the doc generators, and the release
+  script's `execSync` of its own literals. The local report prints each
+  reason next to its finding, so the record travels with the code rather than
+  living in a web form. First run on this tree: 0 open, 27 suppressed.
+- **Releases land through a pull request that GitHub merges; nothing pushes
+  `main` from a machine.** `tools/release.js` step 10 now pushes the release
+  branch, opens the PR with the CHANGELOG section as its body, enables squash
+  auto-merge and watches the checks. A ruleset on `main` requires the PR, the
+  Node 22 and 24 CI jobs and the CodeQL job on the head commit, allows only
+  squash merges, blocks force-push and deletion, and has no bypass list. A
+  failed check leaves the PR open with `main` untouched, and a rerun of the
+  release reuses the PR. Before this the script squash-merged locally and
+  pushed `main` itself, which nothing prevented, and a push that then failed
+  CI left a version on `main` that was not on npm. Pre-flight also verifies
+  that `gh` is signed in as the account that owns `origin`. `--no-wait`
+  returns once the PR is open.
+- **The GitHub repository settings the pipeline relies on are code.**
+  `tools/repo-settings.sh` applies the ruleset, squash-only auto-merge with
+  the PR title and body as the commit message, branch deletion on merge and
+  secret-scanning push protection through the API, with the reason for each
+  in the file; `--check` reports drift and `npm run release` runs it in
+  pre-flight, so a setting changed in the web UI stops the next release
+  rather than going unnoticed. SECURITY.md's table of settings that "do not
+  travel with the code" is now a table of what the script sets.
+- **What ships is proven to be what the commit builds.**
+  `tools/verify-dist-reproducible.sh` rebuilds `dist/` with the build date
+  the committed `src/version.js` records and requires git to see no change.
+  `dist/sri.json` and `dist/builds.json` now honour `SOURCE_DATE_EPOCH` like
+  `src/version.js`, which made the rebuild byte-identical across all 132
+  files, including across the midnight between build and merge. CI runs it
+  on release commits before the PR can merge; the publish workflow runs it
+  again before publishing.
+- **The publish workflow publishes the tested commit, once, in a safe
+  order.** It checks out the commit the CI run tested rather than the tip of
+  `main` (a second push in that window went out untested before), has no
+  manual trigger (the old `workflow_dispatch` published without a CI
+  result), runs under a concurrency group, publishes to npm before creating
+  the tag and release, and makes each step idempotent so a rerun completes a
+  release instead of duplicating or skipping parts of it. Recovery is
+  `gh run rerun`; RELEASE-PROCEDURE.md describes each failure and its path.
+
 ## v2.1.16 (2026-11-23)
 The two-file page (lean plus the component file) renders, which it had not
 done in any published 2.1.x; the server client gains the three wire verbs it

@@ -108,7 +108,10 @@ files.sort((a, b) => {
 
 const manifest = {
   version: pkg.version,
-  buildDate: new Date().toISOString().split('T')[0],
+  // Calendar date; honours SOURCE_DATE_EPOCH like src/version.js, so a rebuild
+  // of a commit (tools/verify-dist-reproducible.sh) reproduces this file too.
+  buildDate: (process.env.SOURCE_DATE_EPOCH
+    ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000) : new Date()).toISOString().split('T')[0],
   files
 };
 

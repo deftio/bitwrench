@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { join } from 'path';
 
 function escCell(s) {
+  // codeql[js/incomplete-sanitization] Markdown table cell: only the pipe breaks a cell; a backslash in the value renders as-is
   return String(s == null ? '' : s)
     .replace(/\|/g, '\\|')
     .replace(/\r?\n/g, ' ')

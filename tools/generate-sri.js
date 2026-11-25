@@ -38,7 +38,10 @@ files.sort().forEach(file => {
 const manifest = {
   version: pkg.version,
   algorithm: 'sha384',
-  generated: new Date().toISOString().split('T')[0],
+  // Calendar date; honours SOURCE_DATE_EPOCH like src/version.js, so a rebuild
+  // of a commit (tools/verify-dist-reproducible.sh) reproduces this file too.
+  generated: (process.env.SOURCE_DATE_EPOCH
+    ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000) : new Date()).toISOString().split('T')[0],
   files: hashes
 };
 

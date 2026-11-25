@@ -634,7 +634,7 @@
     // =========================================================================
     // Run user code
     // =========================================================================
-    var actionHandlers = {};
+    var actionHandlers = new Map();
     var currentPreset = 'counter';
 
     function resolveEditorApi(editorEl) {
@@ -663,7 +663,7 @@
       var iframe = bw.$('#client-frame')[0];
       if (!iframe) return;
 
-      actionHandlers = {};
+      actionHandlers = new Map();
 
       initClientFrame(iframe, function() {
         var client = createMockClient(iframe);
@@ -679,8 +679,7 @@
           }
           if (e.data && e.data.action) {
             logMessage({ type: 'action', action: e.data.action, data: e.data }, 'client');
-            var handler = Object.prototype.hasOwnProperty.call(actionHandlers, e.data.action)
-              ? actionHandlers[e.data.action] : null;
+            var handler = actionHandlers.get(e.data.action);
             if (typeof handler === 'function') handler(e.data);
           }
         };
@@ -703,7 +702,7 @@
           fn(
             client,
             bw,
-            function(name, handler) { actionHandlers[name] = handler; },
+            function(name, handler) { actionHandlers.set(name, handler); },
             function(msg) { logMessage(msg, 'server'); applyFallback(iframe.contentWindow, msg); },
             actionHelper
           );

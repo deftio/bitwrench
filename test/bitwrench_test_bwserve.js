@@ -2428,6 +2428,27 @@ describe("BwServeApp static server — directory redirect is a path, not a host"
       fs.rmdirSync(tmpDir);
     }
   });
+
+  // Browsers read a backslash after the leading slash as a second slash, so
+  // "/\\host/" is "//host/": a host. Windows resolves "\\sub" as a directory
+  // separator, which is how such a path reaches this branch there; on POSIX a
+  // directory literally named "\\sub" stands in for it. Either way the Location
+  // must come out as a path (CodeQL js/server-side-unvalidated-url-redirection).
+  it("GET /\\sub redirects to /sub/, never to /\\sub/", async function() {
+    var os = await import('os');
+    var tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bwserve-redir-'));
+    fs.mkdirSync(path.join(tmpDir, '\\sub'));
+    var headers = null;
+    var fakeRes = { writeHead: function(s, h) { headers = h || {}; }, end: function() {} };
+    try {
+      var app = new BwServeApp({ static: tmpDir });
+      app._handleRequest({ url: '/\\sub', method: 'GET' }, fakeRes);
+      assert.strictEqual(headers.Location, '/sub/');
+    } finally {
+      fs.rmdirSync(path.join(tmpDir, '\\sub'));
+      fs.rmdirSync(tmpDir);
+    }
+  });
 });
 
 // =========================================================================

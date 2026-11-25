@@ -572,6 +572,7 @@ var inventory = Array.from(records.values()).map(function(rec) {
 }).sort(function(a, b) { return a.name.localeCompare(b.name); });
 
 function escCell(value) {
+  // codeql[js/incomplete-sanitization] Markdown table cell: only the pipe breaks a cell; a backslash in the value renders as-is
   return String(value == null ? '' : value)
     .replace(/\|/g, '\\|')
     .replace(/\r?\n/g, ' ');
@@ -725,6 +726,7 @@ inventory.filter(function(item) { return item.selectors.length > 0; }).forEach(f
   if (item.usageFiles.length) md.push('- Used in: ' + item.usageFiles.map(function(f) { return '`' + f + '`'; }).join(', '));
   md.push('- Selectors:');
   item.selectors.forEach(function(selector) {
+    // codeql[js/incomplete-sanitization] Markdown inline code: only the backtick ends the span
     md.push('  - `' + selector.replace(/`/g, '\\`') + '`');
   });
   md.push('');

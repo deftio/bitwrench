@@ -58,6 +58,7 @@ CI tests enforce that `bw.getVersion().version === package.json.version`.
 - `npm run lint` — ESLint over `src/` (is the code well-formed?)
 - `npm run lint:drift` — drift-lint over docs/examples/pages (do the docs still tell the truth?). Runs automatically after `npm test` and `npm run build`. See [docs/drift-lint.md](docs/drift-lint.md) — if you remove or rename a user-facing API, add a rule in the same commit.
 - `npm run test:gcc` — the C/C++ suite under **gcc on Linux**, in Docker. **Run this if you touch `embedded_c/` or the C/C++ examples.** macOS ships clang, CI runs gcc, and they are not interchangeable: clang does not implement `-Wformat-truncation`, so a header that nests a same-sized buffer passes locally and fails CI. v2.1.11 reached main that way. Skips itself when Docker is absent.
+- `npm run codeql:local` — **GitHub's CodeQL scan, locally**, with the engine, query suite and `.github/codeql/codeql-config.yml` the workflow uses. Fails on any finding that has no `// codeql[js/rule-id] reason` comment on the line above it, and prints the reason for each suppressed one. Needs the CodeQL CLI (`brew install codeql`; free for public repositories) and skips with a notice without it. About 30 seconds; `npm run release` runs it. A finding you judge false gets the comment and its reason, not a dismissal in the GitHub UI: the comment travels with the code and shows up in the report.
 - `npm run ci:local` — **GitHub's CI job, locally**: `npm ci --ignore-scripts` → lint → build → test, on Linux with gcc, across the same Node matrix (22 and 24). Run it before pushing anything you expect CI to accept. The repo is mounted read-only and copied inside the container, so your `dist/` and `node_modules` are untouched.
 
 ## Code Rules
@@ -150,17 +151,21 @@ truth. In outline:
 ```bash
 npm run start-release -- patch "feature name"   # local feature branch + version bump
 # ... develop ...
-npm run release                                 # ten gates, then squash-merge to main
+npm run release                                 # ten gates, then the release pull request
 ```
 
-Everything after the push to `main` is automatic: CI tags the commit, creates
-the GitHub Release and publishes to npm with provenance. Never run
+The release script pushes the branch, opens the pull request and enables
+squash auto-merge. GitHub merges when CI and CodeQL pass on that commit (a
+ruleset on `main` requires it of everyone), and CI on `main` then publishes to
+npm with provenance and creates the tag and GitHub Release. Never run
 `npm publish` by hand and never create a tag by hand.
 
 Two rules worth repeating here, because breaking either is unrecoverable for
 a published version:
 
-- **Feature branches are never pushed.** Only `main` goes to the remote.
+- **Nothing pushes `main` from a machine.** The release pull request is the
+  only way onto it, and the repository settings that enforce this are code
+  (`tools/repo-settings.sh`).
 - **`dist/` must be byte-for-byte what the release build produced.** SRI
   hashes and a build date change on every build, so stale artifacts mean npm
   gets a different package than GitHub.

@@ -240,6 +240,7 @@ function firstSentence(desc) {
   const line = desc.split('\n')[0].trim();
   const stop = line.search(/\.(\s|$)/);
   const out = stop === -1 ? line : line.slice(0, stop);
+  // codeql[js/incomplete-sanitization] Markdown table cell: only the pipe breaks a cell; a backslash in the value renders as-is
   return out.replace(/\|/g, '\\|').trim();
 }
 

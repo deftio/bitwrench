@@ -1228,6 +1228,7 @@ bw.makeTabs({
         name: names[Math.floor(Math.random() * names.length)] + ' ' + i,
         position: positions[Math.floor(Math.random() * positions.length)],
         department: departments[Math.floor(Math.random() * departments.length)],
+        // codeql[js/insecure-randomness] demo data for the table examples, not a token
         salary: 60000 + Math.floor(Math.random() * 80000),
         startDate: new Date(2020 + Math.floor(Math.random() * 4), Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1).toISOString().split('T')[0]
       });

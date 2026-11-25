@@ -97,7 +97,9 @@
   // character (`[^>]+\s+`, `\s*["']?\s*`): on a long run of spaces those
   // backtrack quadratically (CodeQL js/polynomial-redos). The handler must still
   // sit at an attribute boundary: whitespace or a closing quote before `on`.
-  var RAW_HANDLER = /<[^>]*[\s"']on[a-z]+\s*=/i;
+  // `[^<>]*` rather than `[^>]*`: a tag cannot contain `<`, and excluding it
+  // means a run of `<` is scanned once, not once per `<` (alert #350).
+  var RAW_HANDLER = /<[^<>]*[\s"']on[a-z]+\s*=/i;
   var RAW_JS_URL = /(?:href|src|action|formaction)\s*=\s*(?:["']\s*)?javascript:/i;
   var RAW_SCRIPT = /<\s*script\b/i;
   var RAW_SRCDOC = /\bsrcdoc\s*=/i;

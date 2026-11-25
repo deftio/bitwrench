@@ -1,22 +1,32 @@
 #!/usr/bin/env node
 /**
- * Bulletproof release script for bitwrench.
+ * Release script for bitwrench.
  *
  * Usage:  npm run release
  *         npm run release:dry     (or: npm run release -- --dry-run)
+ *         npm run release -- --no-wait      open the PR and return at once
+ *         npm run release -- --squash-msg="v2.1.x: subject"
  *
- * Pre-conditions (done manually at start of dev cycle):
- *   npm version patch --no-git-tag-version
- *   npm run generate-version
- *   git commit -am "bump to vX.Y.Z" && git push
+ * Pre-condition: the dev cycle was started with `npm run start-release`, which
+ * cut the feature branch from main and bumped the version.
  *
- * This script validates, builds, tests, commits dist, and pushes.
- * CI then handles: git tag, GitHub Release, npm publish.
+ * Gates 1-8 run here: build, lint, tests, CodeQL, version consistency, bundle
+ * budget, Docker clean-room, archive. Step 9 commits dist/ on the branch. Step
+ * 10 pushes the branch, opens the pull request and enables squash auto-merge;
+ * GitHub merges it when CI (Node 22 and 24) and CodeQL pass on that exact
+ * commit, which a ruleset on main requires of everyone with no bypass
+ * (tools/repo-settings.sh). CI on main then runs again and publish.yml ships
+ * npm, tag and release from the tested commit.
  *
- * --dry-run runs every gate (build, lint, tests, E2E, version consistency,
- * bundle budget, Docker clean-room) but performs NO mutations: no release
- * archive, no git commit, no merge, no push. Use it to rehearse a release.
- * Note that dist/ is still rebuilt, so the working tree will be dirty after.
+ * Nothing here pushes main. Until 2.1.17 this script squash-merged locally and
+ * pushed main itself; that worked only because nothing stopped it, and a push
+ * that failed CI left a version on main that was not on npm. Now main cannot
+ * hold a commit that has not passed the checks, and a failed check leaves the
+ * PR open with nothing landed.
+ *
+ * --dry-run runs every gate but performs NO mutations: no release archive, no
+ * commit, no push, no PR. Use it to rehearse a release. dist/ is still rebuilt,
+ * so the working tree is dirty afterwards.
  */
 
 import { execSync } from 'child_process';
@@ -30,6 +40,7 @@ const root = join(__dirname, '..');
 
 const argv = process.argv.slice(2);
 const DRY_RUN = argv.includes('--dry-run') || argv.includes('-n');
+const NO_WAIT = argv.includes('--no-wait');
 
 // Squash-merge subject line. Accept both spellings, because
 //   npm run release -- --squash-msg="..."   lands in argv, and
@@ -55,6 +66,7 @@ const MIN_NODE = [22, 12, 0];
 
 function run(cmd, opts = {}) {
   console.log(`\n  → ${cmd}`);
+  // codeql[js/shell-command-injection-from-environment] cmd is a literal from this script and cwd is the repo root derived from import.meta.url
   execSync(cmd, { cwd: root, stdio: 'inherit', ...opts });
 }
 
@@ -231,6 +243,48 @@ if (branch === 'main' || branch === 'master') {
 }
 console.log(`  Branch: ${branch}`);
 
+// The merge is GitHub's, driven through gh, so gh must be present and signed
+// in as the account that owns the repository. Checked before anything slow.
+let ghAccount = '';
+try { ghAccount = runQuiet('gh api user --jq .login'); } catch { /* reported below */ }
+if (!ghAccount) {
+  fail('gh CLI is not installed or not authenticated (brew install gh; gh auth login).');
+}
+const originOwner = (runQuiet('git remote get-url origin').match(/github\.com[:/]([^/]+)\//) || [])[1];
+if (!originOwner) fail('origin is not a GitHub remote.');
+if (ghAccount !== originOwner) {
+  fail(
+    `gh is authenticated as '${ghAccount}' but origin belongs to '${originOwner}'.\n` +
+    `  gh auth switch -u ${originOwner}`
+  );
+}
+console.log(`  gh:     ${ghAccount} (origin: ${originOwner})`);
+
+// Repository settings the pipeline relies on (PR-only main, required checks,
+// squash auto-merge, push protection) are recorded in tools/repo-settings.sh.
+// A release under drifted settings could land unchecked, so drift is fatal.
+try {
+  execSync('bash tools/repo-settings.sh --check', { cwd: root, stdio: 'pipe' });
+  console.log('  Repo:   settings match tools/repo-settings.sh');
+} catch (e) {
+  const out = (e.stdout || '').toString() + (e.stderr || '').toString();
+  fail(`GitHub repository settings have drifted:\n${out.trim()}`);
+}
+
+// The ruleset requires the PR to be current with main before it can merge.
+// A branch cut by start-release contains main's tip; if main has moved since
+// (another release landed), say so now rather than after twenty minutes of
+// gates.
+run('git fetch --quiet origin main');
+try {
+  runQuiet('git merge-base --is-ancestor origin/main HEAD');
+} catch {
+  fail(
+    `origin/main has commits this branch does not.\n` +
+    `  git merge origin/main    (then resolve, commit, and run the release again)`
+  );
+}
+
 // Clean working tree (allow untracked in dev/)
 const status = runQuiet('git status --porcelain');
 const dirtyFiles = status
@@ -268,14 +322,14 @@ try {
 
 // CHANGELOG.md must have an entry for this version
 const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
-if (!changelog.match(new RegExp(`^## v${version.replace(/\./g, '\\.')}\\b`, 'm'))) {
+if (!changelog.match(new RegExp(`^## v${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'm'))) {
   fail(
     `CHANGELOG.md has no entry for v${version}.\n` +
     `  Add a "## v${version}" section before releasing.`
   );
 }
 
-console.log('  ✓ Pre-flight passed: branch, clean tree, npm, changelog');
+console.log('  ✓ Pre-flight passed: branch, gh, repo settings, clean tree, npm, changelog');
 
 // ── 2. Clean build ──────────────────────────────────────────────────────
 
@@ -318,6 +372,15 @@ if (process.env.BW_E2E_NATIVE === '1') {
 
 console.log('  Running drift-lint...');
 run('node tools/drift-lint.js');
+
+// CodeQL, locally, with the engine, suite and config the Actions workflow
+// uses. Before 2.1.17 the scanner only ran after the push to main, so a
+// finding in release N was first seen after N shipped and fixed in N+1; 2.1.16
+// closed eleven that way and introduced two. Fails on any finding without a
+// `// codeql[rule] reason` comment in source; skips with a notice when the CLI
+// is not installed (brew install codeql), like test:gcc without Docker.
+console.log('  Running CodeQL (local)...');
+run('npm run codeql:local');
 
 // Update coverage badge in README from json-summary produced by npm test
 run('node tools/update-coverage-badge.js');
@@ -563,7 +626,7 @@ step('9. Git commit and push');
 function stampChangelogDate(v) {
   const file = join(root, 'CHANGELOG.md');
   const src = readFileSync(file, 'utf8');
-  const re = new RegExp(`^## v${v.replace(/\./g, '\\.')}\\s*\\(unreleased\\)\\s*$`, 'm');
+  const re = new RegExp(`^## v${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\(unreleased\\)\\s*$`, 'm');
   if (!re.test(src)) return null;
   const today = new Date().toISOString().slice(0, 10);
   if (!DRY_RUN) writeFileSync(file, src.replace(re, `## v${v} (${today})`));
@@ -596,9 +659,9 @@ if (DRY_RUN) {
   }
 }
 
-// ── 10. Merge to main ───────────────────────────────────────────────────
+// ── 10. Pull request and auto-merge ─────────────────────────────────────
 
-step('10. Merge to main');
+step('10. Pull request and auto-merge');
 
 // Subject precedence: --squash-msg, then the CHANGELOG, then the branch name.
 // The branch name is a poor last resort -- it is how v2.1.4 nearly landed as
@@ -629,19 +692,20 @@ console.log(`
 `);
 
 if (DRY_RUN) {
-  console.log(`  Commit subject: "${subject}"   (source: ${msgSource})`);
-  console.log(`  Commit body:    ${section ? section.split('\n').length + ' lines from the CHANGELOG' : '(none -- no CHANGELOG section found)'}`);
-  skipped(`git merge --squash ${branch} && git commit && git push origin main`);
+  console.log(`  PR title: "${subject}"   (source: ${msgSource})`);
+  console.log(`  PR body:  ${section ? section.split('\n').length + ' lines from the CHANGELOG' : '(none -- no CHANGELOG section found)'}`);
+  skipped(`git push -u origin ${branch} && gh pr create && gh pr merge --squash --auto`);
   step('Dry run complete');
   console.log(`
-  Every gate passed. NOTHING was archived, committed, merged, or pushed.
+  Every gate passed. NOTHING was archived, committed, pushed, or opened.
 
   A real release would now:
     1. Archive a snapshot to releases/v2/
-    2. Commit dist artifacts as "v${version} release"
-    3. Prompt to accept or edit the subject above
-    4. Squash-merge ${branch} -> main and push, after which CI tags,
-       releases, and publishes to npm
+    2. Commit dist artifacts as "v${version} release" on ${branch}
+    3. Prompt to accept or edit the title above
+    4. Push ${branch}, open the pull request, enable squash auto-merge,
+       and wait for the checks. GitHub merges; CI on main then tags,
+       releases, and publishes to npm.
 
   dist/ was rebuilt, so your working tree is dirty. That is expected.
   When you are ready:  npm run release
@@ -649,117 +713,125 @@ if (DRY_RUN) {
   process.exit(0);
 }
 
-// ── Step A: settle the message, separately from deciding to release ──────
+// ── Step A: settle the title, separately from deciding to release ────────
 // An explicit --squash-msg is taken as already decided; otherwise confirm.
 if (!SQUASH_MSG_ARG) {
   while (true) {
-    console.log(`\n  Commit subject: "${subject}"   (source: ${msgSource})`);
+    console.log(`\n  PR title: "${subject}"   (source: ${msgSource})`);
     const choice = askChoice('  [a]ccept  [e]dit  [q]uit ? ', ['a', 'e', 'q']);
     if (choice === 'q') {
-      console.log('\n  Stopped before merging. Nothing was pushed.\n');
+      console.log('\n  Stopped before pushing. Nothing left this machine.\n');
       process.exit(0);
     }
     if (choice === 'a') break;
-    const entered = askLine('  New subject: ');
+    const entered = askLine('  New title: ');
     if (!entered) {
-      console.log('  Subject cannot be empty.');
+      console.log('  Title cannot be empty.');
       continue;
     }
     subject = entered;
     msgSource = 'entered';
   }
 } else {
-  console.log(`\n  Commit subject: "${subject}"   (source: --squash-msg)`);
+  console.log(`\n  PR title: "${subject}"   (source: --squash-msg)`);
 }
 
-// Full CHANGELOG section becomes the commit body, so `git show` on main
-// explains the release without leaving the terminal. Written to a file
-// rather than passed via -m: the section contains backticks and quotes.
-//
-// NOT .git/SQUASH_MSG -- git writes that file itself during `merge --squash`,
-// overwriting whatever is there with "Squashed commit of the following:".
-// v2.1.5 landed on main under that default subject for exactly this reason.
-const msgPath = join(root, '.git', 'BW_RELEASE_MSG');
-writeFileSync(msgPath, section ? `${subject}\n\n${section}\n` : `${subject}\n`);
+// The CHANGELOG section is the PR body, and the repository is set to use the
+// PR title and body as the squash commit message (tools/repo-settings.sh), so
+// `git show` on main explains the release without leaving the terminal. A
+// file rather than -m: the section contains backticks and quotes.
+const bodyPath = join(root, '.git', 'BW_RELEASE_BODY');
+writeFileSync(bodyPath, section ? `${section}\n` : '');
 
 // ── Step B: decide whether to actually release ───────────────────────────
-const answer = ask('  Squash-merge to main and push? (y/n) ');
-
-if (answer === 'n') {
+if (ask('  Push the branch and open the release pull request? (y/n) ') === 'n') {
   console.log(`
-  Skipped. You can merge manually later:
-    git checkout main && git merge --squash ${branch}
-    git commit -F .git/BW_RELEASE_MSG
-    git push origin main
+  Skipped. To do it by hand later:
+    git push -u origin ${branch}
+    gh pr create --base main --head ${branch} --title "${subject}" --body-file .git/BW_RELEASE_BODY
+    gh pr merge --squash --auto --subject "${subject}" --body-file .git/BW_RELEASE_BODY
 `);
   process.exit(0);
 }
 
-// A squash-merge flattens the branch, so main is not a descendant of it. If
-// this branch was ALREADY squash-merged once, the merge base falls back to the
-// previous release and every file both sides touched conflicts -- mid-release,
-// on main. That is how v2.1.11 left main half-merged.
-//
-// `start-release` always cuts a fresh branch from main, so the normal flow
-// never hits this. It only happens when a release is retried from a branch
-// that already landed.
-const alreadyLanded = runQuiet(
-  `git log --oneline origin/main --grep="^v${version}" --max-count=1`);
-if (alreadyLanded) {
-  console.log(`
-  NOTE: origin/main already has a commit for v${version}:
-    ${alreadyLanded}
-
-  This branch was squash-merged once already, so a plain \`git merge --squash\`
-  will conflict on every shared file. Taking the branch's tree wholesale
-  instead, which is what a squash of a superset branch means.
-`);
-  if (ask('  Take the branch tree onto main? (y/n) ') === 'n') {
-    console.log('\n  Stopped. Nothing was merged or pushed.\n');
-    process.exit(0);
-  }
+const landed = runQuiet(`git log --oneline origin/main --grep="^v${version}" --max-count=1`);
+if (landed) {
+  // A previous PR for this version merged and publish did not finish (the
+  // version is not on npm, or pre-flight would have stopped). The fix lands
+  // as another PR under the same version; GitHub squashes just the delta.
+  console.log(`\n  NOTE: origin/main already has a commit for v${version} (${landed}).`);
+  console.log('  This PR carries the fix on top of it; the version stays the same until npm has it.');
 }
 
+run(`git push -u origin ${branch}`);
+
+// One PR per branch: a retry after a failed check reuses the open one.
+let prNumber = runQuiet(
+  `gh pr list --base main --head ${branch} --state open --json number --jq '.[0].number // empty'`);
+const prArgs = [
+  `--title ${JSON.stringify(subject)}`,
+  `--body-file ${JSON.stringify(bodyPath)}`
+].join(' ');
+if (prNumber) {
+  console.log(`  Reusing open PR #${prNumber}`);
+  run(`gh pr edit ${prNumber} ${prArgs}`);
+} else {
+  run(`gh pr create --base main --head ${branch} ${prArgs}`);
+  prNumber = runQuiet(`gh pr list --base main --head ${branch} --state open --json number --jq '.[0].number'`);
+}
+const prUrl = runQuiet(`gh pr view ${prNumber} --json url --jq .url`);
+
+// Squash auto-merge: GitHub merges the moment the required checks pass on the
+// PR's head commit. The subject and body are passed explicitly as well as
+// being the PR's, so the squash commit message does not depend on anyone
+// having edited the PR in the meantime.
+run(`gh pr merge ${prNumber} --squash --auto --subject ${JSON.stringify(subject)} --body-file ${JSON.stringify(bodyPath)}`);
+
+if (NO_WAIT) {
+  step('Pull request open');
+  console.log(`
+  ${prUrl}
+
+  Auto-merge is enabled. GitHub merges when CI and CodeQL pass; CI on main
+  then publishes. Follow it with:  gh pr checks ${prNumber} --watch
+`);
+  process.exit(0);
+}
+
+// Wait for the checks, then for the merge. A failed check leaves the PR open
+// with nothing on main; fix on the branch, commit, and run the release again.
+console.log(`\n  ${prUrl}\n  Waiting for the required checks...`);
 try {
-  run('git checkout main');
-  run('git pull --ff-only origin main');
-  if (alreadyLanded) {
-    // Make main's tree exactly the branch's tree. read-tree, not
-    // `git checkout <branch> -- .`: the latter cannot stage a deletion, so a
-    // file that exists on main and not on the branch would survive and the
-    // commit would not match the branch. Verified in a scratch clone --
-    // read-tree reproduces the branch tree byte for byte and leaves untracked
-    // files (release.js permits untracked dev/) alone.
-    run(`git read-tree -u --reset ${branch}`);
-  } else {
-    run(`git merge --squash ${branch}`);
-  }
-  run('git commit -F .git/BW_RELEASE_MSG');
-  execSync('git push origin main', {
-    cwd: root,
-    stdio: 'inherit',
-    env: { ...process.env, BW_RELEASE_PUSH: '1' }
-  });
-  console.log('\n  → git push origin main (BW_RELEASE_PUSH=1)');
-} catch (e) {
-  // Put main back where it was rather than leaving a partial merge behind.
-  // `git merge --abort` does NOT work after a squash merge (no MERGE_HEAD),
-  // which made the half-merged state confusing to recover from by hand.
-  console.error(`\n✗ Merge/push failed. Restoring main...`);
-  try {
-    execSync('git reset --hard HEAD', { cwd: root, stdio: 'inherit' });
-    execSync(`git checkout ${branch}`, { cwd: root, stdio: 'inherit' });
-    console.error(`  main restored; you are back on ${branch}. Nothing was pushed.`);
-  } catch (e2) {
-    console.error(`  Could not restore automatically. You are on main with a partial merge.`);
-    console.error(`    git reset --hard HEAD        (discard the partial merge)`);
-    console.error(`    git checkout ${branch}       (return to the feature branch)`);
-  }
+  execSync(`gh pr checks ${prNumber} --watch --fail-fast --interval 15`, { cwd: root, stdio: 'inherit' });
+} catch {
+  console.error(`
+✗ A required check failed. The pull request is still open and main is unchanged.
+  ${prUrl}
+  Fix on ${branch}, commit, and run \`npm run release\` again; it reuses this PR.
+`);
   process.exit(1);
 }
 
-// Return to feature branch
-try { runQuiet(`git checkout ${branch}`); } catch { /* stay on main if checkout fails */ }
+let prState = '';
+const deadline = Date.now() + 10 * 60 * 1000;
+while (Date.now() < deadline) {
+  prState = runQuiet(`gh pr view ${prNumber} --json state --jq .state`);
+  if (prState === 'MERGED') break;
+  if (prState === 'CLOSED') fail(`PR #${prNumber} was closed without merging.`);
+  execSync('sleep 10');
+}
+if (prState !== 'MERGED') {
+  fail(
+    `Checks passed but PR #${prNumber} has not merged after 10 minutes.\n` +
+    `  ${prUrl}\n` +
+    `  Auto-merge is enabled; see the PR for what GitHub is still waiting on.`
+  );
+}
+
+// Bring the local main ref up to the merge without leaving the branch. The
+// remote branch is deleted on merge (repository setting); the local one stays
+// until you remove it.
+try { runQuiet('git fetch --quiet origin main:main'); } catch { /* main checked out elsewhere; fine */ }
 
 // ── Done ────────────────────────────────────────────────────────────────
 
@@ -769,11 +841,11 @@ console.log(`
   Version:  ${version}
   Bundle:   ${kb(rawSize)} raw | ${kb(minSize)} min | ${kb(gzipped)} gzipped
 
-  Pushed to main. CI will:
-    - Run tests on Node 22/24
-    - Create git tag v${version}
-    - Create GitHub Release with dist assets
+  Merged to main: ${prUrl}
+  CI on main will now:
+    - Run tests on Node 22/24 and prove dist/ rebuilds byte-for-byte
     - Publish to npm with provenance
+    - Create git tag v${version} and the GitHub Release with dist assets
 
-  Watch CI: https://github.com/deftio/bitwrench/actions
+  Watch it:  gh run watch   or   https://github.com/${originOwner}/bitwrench/actions
 `);

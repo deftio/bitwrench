@@ -4,11 +4,11 @@
 
 | Field | Value |
 |-------|-------|
-| Version | 2.1.16 |
+| Version | 2.1.17 |
 | Generated | 2026-11-23 |
 | Total APIs | 172 |
 | Categories | 23 |
-| bitwrench.js | 5768 lines |
+| bitwrench.js | 5776 lines |
 | bitwrench-bccl.js | 4111 lines |
 
 ## Table of Contents
