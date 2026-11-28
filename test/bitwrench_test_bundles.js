@@ -16,12 +16,12 @@
  */
 
 import assert from 'assert';
-import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdtempSync } from 'fs';
+import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdtempSync, readdirSync } from 'fs';
 import { execFileSync } from 'child_process';
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { tmpdir } from 'os';
-import { gzipSync } from 'zlib';
+import { gzipSync, gunzipSync } from 'zlib';
 import jsdom from 'jsdom';
 const { JSDOM } = jsdom;
 
@@ -1275,5 +1275,43 @@ describe('CSS split across the shipped bundles (2.1.14)', function () {
     assert.strictEqual(bw.create, create, 'registerBCCL must not replace bw.create');
     assert.strictEqual(typeof bw.createBadge, 'function', 'factories get a createX helper');
     assert.ok(bw.html(bw.makeBadge({ text: 'n' })).includes('bw_bccl_badge'), 'the factories render');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Reproducible artifacts (2.1.17). tools/verify-dist-reproducible.sh rebuilds
+// dist/ in CI and requires git to see no change; its first run (PR #152) found
+// two machine-dependent outputs. These checks hold the shipped files to the
+// two properties that run depends on.
+// ---------------------------------------------------------------------------
+describe('Reproducible dist artifacts', function () {
+  const distDir = resolve(ROOT, 'dist');
+  const distFiles = readdirSync(distDir);
+
+  describe('source maps carry no checkout path', function () {
+    // The repository root as this machine sees it, plus the usual home
+    // prefixes so the test also catches a map built elsewhere.
+    const leaks = [ROOT, '/Users/', '/home/', '/private/'];
+    distFiles.filter((f) => f.endsWith('.map')).forEach(function (f) {
+      it(f, function () {
+        const map = JSON.parse(readFileSync(join(distDir, f), 'utf8'));
+        const texts = [].concat(map.sources || [], map.sourcesContent || []).filter(Boolean);
+        for (const leak of leaks) {
+          const hit = texts.find((t) => t.indexOf(leak) !== -1);
+          assert.ok(!hit, f + ' contains "' + leak + '" (the map depends on where the repo was checked out)');
+        }
+      });
+    });
+  });
+
+  describe('.gz files inflate to their bundle and do not record the build host', function () {
+    distFiles.filter((f) => f.endsWith('.gz')).forEach(function (f) {
+      it(f, function () {
+        const gz = readFileSync(join(distDir, f));
+        const bundle = readFileSync(join(distDir, f.slice(0, -3)));
+        assert.ok(gunzipSync(gz).equals(bundle), f + ' does not inflate to ' + f.slice(0, -3));
+        assert.strictEqual(gz[9], 3, f + ' gzip OS byte is ' + gz[9] + ', expected 3 (Unix); 19 means it was written on macOS');
+      });
+    });
   });
 });

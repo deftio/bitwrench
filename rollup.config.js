@@ -1,7 +1,7 @@
 // rollup.config.js for bitwrench 2.x project
 // 2024-12-20
 
-import { readFileSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync } from 'fs';
 import resolve from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
 import babel from '@rollup/plugin-babel';
@@ -77,8 +77,35 @@ const babelConfig = {
       ],
     ],
   };
-  
-  export default [
+
+// Source maps must not record where the repository was checked out. Rollup's
+// own `sources` are already relative, but @rollup/plugin-commonjs writes the
+// absolute path of the wrapped module into the synthetic `?commonjs-entry`
+// module, and that text lands in `sourcesContent`. A map built on this machine
+// then differs from the same commit built in CI (/Users/... against
+// /home/runner/...), which tools/verify-dist-reproducible.sh rejects, and the
+// maintainer's directory layout ships in every release. Rewrite the checkout
+// root to `.` so the map depends only on the source.
+//
+// Done on the written .map file in writeBundle: Rollup serialises the map
+// after generateBundle, so a mutation of `chunk.map` there is discarded.
+const portableSourcemaps = () => ({
+  name: 'bw-portable-sourcemaps',
+  writeBundle(options, bundle) {
+    if (!options.sourcemap || !options.file) return;
+    const outDir = dirname(pathResolve(__dirname, options.file));
+    for (const file of Object.values(bundle)) {
+      if (file.type !== 'chunk') continue;
+      const mapPath = pathResolve(outDir, file.fileName + '.map');
+      if (!existsSync(mapPath)) continue;
+      const text = readFileSync(mapPath, 'utf8');
+      const out = text.split(__dirname).join('.');
+      if (out !== text) writeFileSync(mapPath, out);
+    }
+  }
+});
+
+const configs = [
     // Modern builds — UMD + CJS (default export only, no named exports)
     {
       input: 'src/bitwrench.js',
@@ -697,3 +724,6 @@ const babelConfig = {
       ],
     },
   ];
+
+// Every bundle gets the portable-sourcemap pass, after its own plugins.
+export default configs.map((c) => ({ ...c, plugins: [...(c.plugins || []), portableSourcemaps()] }));

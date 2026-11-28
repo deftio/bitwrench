@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bitwrench - SVG</title>
+  <meta name="description" content="Charts, gauges, diagrams and interactive drawings as plain objects in bitwrench, changed in place after they are on the page. Every example is editable.">
+  <link rel="canonical" href="https://deftio.github.io/bitwrench/pages/18-svg.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bitwrench.js">
+  <meta property="og:title" content="Bitwrench - SVG">
+  <meta property="og:description" content="Charts, gauges, diagrams and interactive drawings as plain objects in bitwrench, changed in place after they are on the page. Every example is editable.">
+  <meta property="og:url" content="https://deftio.github.io/bitwrench/pages/18-svg.html">
+  <meta property="og:image" content="https://deftio.github.io/bitwrench/images/bitwrench-social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="bitwrench.js: build web UIs from plain JavaScript objects">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   <script src="../dist/bitwrench.umd.min.js"></script>
   <script src="shared-nav.js"></script>
@@ -13,6 +25,13 @@
 </head>
 <body>
   <div id="example-nav"></div>
+
+  <div class="bw_site_pages_header">
+    <div style="padding-top:0;padding-bottom:0" class="content-container wide">
+      <h1>SVG</h1>
+      <p class="subtitle">Charts, gauges, diagrams and interactive drawings -- as plain objects, changed in place. Every example is editable.</p>
+    </div>
+  </div>
   <div id="app"></div>
 
   <script>
@@ -390,12 +409,6 @@
     // ---------------------------------------------------------------- page
     bw.DOM('#app', {
       t: 'div', c: [
-        { t: 'div', a: { class: 'bw_site_pages_header' },
-          c: { t: 'div', a: { class: 'content-container wide', style: 'padding-top:0;padding-bottom:0' }, c: [
-            { t: 'h1', c: 'SVG' },
-            { t: 'p', a: { class: 'subtitle' },
-              c: 'Charts, gauges, diagrams and interactive drawings -- as plain objects, changed in place. Every example is editable.' }
-          ]}},
         { t: 'div', a: { class: 'content-container wide' }, c: [
           { t: 'div', a: { class: 'bw_site_pages_callout bw_site_pages_callout_concept' }, c: [
             { t: 'h4', a: { class: 'bw_site_pages_callout_title' }, c: 'No SVG mode, no plugin' },

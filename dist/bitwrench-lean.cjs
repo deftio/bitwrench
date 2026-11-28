@@ -1,4 +1,4 @@
-/*! bitwrench-lean v2.1.16 | BSD-2-Clause | https://deftio.github.io/bitwrench/pages */
+/*! bitwrench-lean v2.1.17 | BSD-2-Clause | https://deftio.github.io/bitwrench/pages */
 'use strict';
 
 var _documentCurrentScript = typeof document !== 'undefined' ? document.currentScript : null;
@@ -8,10 +8,10 @@ var _documentCurrentScript = typeof document !== 'undefined' ? document.currentS
  */
 
 const VERSION_INFO = {
-  version: '2.1.16',
+  version: '2.1.17',
   name: 'bitwrench',
   license: 'BSD-2-Clause',
-  buildDate: '2026-11-23'
+  buildDate: '2026-11-28'
 };
 
 /**
@@ -2995,6 +2995,7 @@ bw.el = function(target, apply) {
     var cached = bw._nodeMap[target];
     if (cached) {
       // Detach-exempt elements survive the staleness check
+      // codeql[js/insecure-randomness] bw.uuid() mints DOM addressing ids, not tokens; Math.random is deliberate for IE-era and embedded WebViews without crypto.getRandomValues
       var cachedUuid = bw.getUUID(cached);
       if (cached.parentNode !== null || (cachedUuid && bw._detached[cachedUuid])) {
         el = cached;
@@ -3292,6 +3293,7 @@ bw.assignUUID = function(taco, forceNew) {
     taco.a.class = taco.a.class.replace(_UUID_RE, '').replace(/\s+/g, ' ').trim();
   }
 
+  // codeql[js/insecure-randomness] bw.uuid() mints DOM addressing ids, not tokens; Math.random is deliberate for IE-era and embedded WebViews without crypto.getRandomValues
   var uuid = bw.uuid('uuid');
   taco.a.class = (taco.a.class ? taco.a.class + ' ' : '') + uuid;
   return uuid;
@@ -3695,6 +3697,7 @@ bw.html = function(taco, options = {}) {
   // Add identity stamps for o.* elements
   var hasOpts = opts && (opts.type || opts.state || opts.mounted || opts.unmount || opts.handle || opts.render || opts.slots);
   if (hasOpts && !_UUID_RE.test(userClass)) {
+    // codeql[js/insecure-randomness] bw.uuid() mints DOM addressing ids, not tokens; Math.random is deliberate for IE-era and embedded WebViews without crypto.getRandomValues
     var uuid = bw.uuid('uuid');
     classTokens.push(uuid);
     classTokens.push(_BW_LC);
@@ -4093,6 +4096,7 @@ function _hydrateElement(el, opts) {
   }
 
   // Stamp UUID on the element (not on the input TACO)
+  // codeql[js/insecure-randomness] bw.uuid() mints DOM addressing ids, not tokens; Math.random is deliberate for IE-era and embedded WebViews without crypto.getRandomValues
   var uuid = bw.getUUID(el) || bw.uuid('uuid');
   if (!el.classList.contains(uuid)) el.classList.add(uuid);
 
@@ -4254,6 +4258,7 @@ function _mountNode(el) {
   /* c8 ignore next -- _mountNode only called with valid elements from mountTree */
   if (!el || el.nodeType !== 1) return;
 
+  // codeql[js/insecure-randomness] bw.uuid() mints DOM addressing ids, not tokens; Math.random is deliberate for IE-era and embedded WebViews without crypto.getRandomValues
   var uuid = bw.getUUID(el);
   if (!uuid) {
     // Still register by id if present
@@ -4270,6 +4275,7 @@ function _mountNode(el) {
   if (bw._nodeMap[uuid] && bw._nodeMap[uuid] !== el) {
     // Remint: generate a new UUID for this element
     var oldUuid = uuid;
+    // codeql[js/insecure-randomness] bw.uuid() mints DOM addressing ids, not tokens; Math.random is deliberate for IE-era and embedded WebViews without crypto.getRandomValues
     var newUuid = bw.uuid('uuid');
     // Replace on element
     el.classList.remove(oldUuid);
@@ -5081,6 +5087,7 @@ bw.refresh = function(ref) {
   try {
     el.dispatchEvent(new CustomEvent('bw:refresh', {
       bubbles: true,
+      // codeql[js/insecure-randomness] bw.uuid() mints DOM addressing ids, not tokens; Math.random is deliberate for IE-era and embedded WebViews without crypto.getRandomValues
       detail: { uuid: bw.getUUID(el), type: el._bw_type || null }
     }));
   } catch (e) { /* jsdom */ }
@@ -5756,6 +5763,7 @@ bw._parseBindings = function(str) {
   var results = [];
   var re = /\$\{([^}]+)\}/g;
   var match;
+  // codeql[js/polynomial-redos] _parseBindings scans author-written template strings, not user input
   while ((match = re.exec(str)) !== null) {
     results.push({ start: match.index, end: match.index + match[0].length, expr: match[1].trim() });
   }

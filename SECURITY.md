@@ -68,10 +68,25 @@ Out of scope:
 
 ## Security posture
 
-Recorded here because two of these controls live in GitHub repository settings
-rather than in the repository, and would otherwise leave no trace.
-
 ### In this repository (reviewable in git)
+
+- **`main` changes only through a pull request that passed CI and CodeQL.**
+  A ruleset on `main` requires a PR, the Node 22 and 24 CI jobs and the
+  CodeQL job on the head commit, blocks force-push and deletion, allows only
+  squash merges and has no bypass list, the maintainer included. The release
+  script opens the PR and enables auto-merge; GitHub performs the merge. The
+  ruleset and the merge settings are applied by `tools/repo-settings.sh`, and
+  `npm run release` refuses to start if they have drifted.
+- **What ships is proven to be what the commit builds.**
+  `tools/verify-dist-reproducible.sh` rebuilds `dist/` on the CI runner with
+  the build date the committed `src/version.js` records and requires git to
+  see no change, before the PR can merge and again before anything is
+  published. A build dependency that altered the output would fail there.
+- **Publish runs on the tested commit, after CI, once, with no manual
+  trigger.** `.github/workflows/publish.yml` fires only on a successful CI
+  run of a push to `main`, checks out that run's commit rather than the
+  current tip, publishes to npm first and then tags and creates the release,
+  each step idempotent so a re-run completes rather than duplicates.
 
 - **GitHub Actions are pinned to commit SHAs**, not floating tags, in
   `.github/workflows/`. Version numbers are kept as comments so Dependabot can
@@ -93,19 +108,39 @@ rather than in the repository, and would otherwise leave no trace.
   honouring `SOURCE_DATE_EPOCH`, so two builds of the same source produce
   byte-identical output. `dist/` is committed, which makes `git diff dist/` a
   usable check that the build tools produced what the source says they should.
+- **CodeQL runs before the release, not only after the push.**
+  `npm run codeql:local` (`tools/codeql-local.sh`) runs the same engine, query
+  suite and `.github/codeql/codeql-config.yml` as the workflow, and
+  `tools/release.js` refuses to release on a finding that is not suppressed,
+  or on a file the scanner could not parse.
+  Accepted findings carry a `// codeql[rule] reason` comment on the line
+  above, so each one has its reason in the diff and in the report. The scan
+  on `main` remains the backstop.
 
-### In GitHub repository settings (not visible in git)
+### In GitHub repository settings
+
+Applied by `tools/repo-settings.sh` (and checked by it with `--check`):
+
+| Setting | State | Why |
+|---|---|---|
+| Ruleset `bitwrench-main` | **active, no bypass** | PR required; CI (22, 24) and CodeQL required and current with `main`; squash only; no force-push or deletion |
+| Auto-merge | **enabled** | The release script enables it on the PR; GitHub merges when the checks pass |
+| Merge methods | **squash only** | One commit per release; title and body from the PR |
+| Delete branch on merge | **enabled** | Only `main` persists on the remote |
+| Secret scanning push protection | **enabled** | A push carrying a known token format is rejected before it lands |
+
+Set in the web UI and recorded here because they have no API the script uses:
 
 | Setting | State | Why |
 |---|---|---|
 | Dependabot alerts | **enabled** | Advisories should still be reported |
 | Dependabot security updates (PRs) | **disabled** | See dependency policy below |
 | Private vulnerability reporting | **enabled** | The channel named above |
-| Secret scanning | **enabled** | |
+| Secret scanning | **enabled** | Push protection above depends on it |
 | Default workflow permissions | **read** | Every workflow declares its own |
 
-If this repository is ever forked, migrated or recreated, these need to be set
-again. They do not travel with the code.
+If this repository is ever forked, migrated or recreated, run the script and
+set the second table by hand.
 
 ## Dependency policy
 

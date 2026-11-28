@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bitwrench - bwserve Sandbox</title>
+  <meta name="description" content="Write server-side bwserve code on the left and see the client render on the right. A live sandbox for the bitwrench server protocol.">
+  <link rel="canonical" href="https://deftio.github.io/bitwrench/pages/14-bwserve-sandbox.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bitwrench.js">
+  <meta property="og:title" content="Bitwrench - bwserve Sandbox">
+  <meta property="og:description" content="Write server-side bwserve code on the left and see the client render on the right. A live sandbox for the bitwrench server protocol.">
+  <meta property="og:url" content="https://deftio.github.io/bitwrench/pages/14-bwserve-sandbox.html">
+  <meta property="og:image" content="https://deftio.github.io/bitwrench/images/bitwrench-social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="bitwrench.js: build web UIs from plain JavaScript objects">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   <script src="../dist/bitwrench.umd.min.js"></script>
   <script src="shared-nav.js"></script>
@@ -12,6 +24,13 @@
 </head>
 <body>
   <div id="example-nav"></div>
+
+  <div class="bw_site_pages_header">
+    <div style="padding-top:0;padding-bottom:0" class="content-container wide">
+      <h1>bwserve sandbox</h1>
+      <p class="subtitle">Write server-side bwserve code on the left. Click Run to see the client render on the right.</p>
+    </div>
+  </div>
   <div id="app"></div>
 
   <script>
@@ -634,7 +653,7 @@
     // =========================================================================
     // Run user code
     // =========================================================================
-    var actionHandlers = {};
+    var actionHandlers = new Map();
     var currentPreset = 'counter';
 
     function resolveEditorApi(editorEl) {
@@ -663,7 +682,7 @@
       var iframe = bw.$('#client-frame')[0];
       if (!iframe) return;
 
-      actionHandlers = {};
+      actionHandlers = new Map();
 
       initClientFrame(iframe, function() {
         var client = createMockClient(iframe);
@@ -679,8 +698,7 @@
           }
           if (e.data && e.data.action) {
             logMessage({ type: 'action', action: e.data.action, data: e.data }, 'client');
-            var handler = Object.prototype.hasOwnProperty.call(actionHandlers, e.data.action)
-              ? actionHandlers[e.data.action] : null;
+            var handler = actionHandlers.get(e.data.action);
             if (typeof handler === 'function') handler(e.data);
           }
         };
@@ -703,7 +721,7 @@
           fn(
             client,
             bw,
-            function(name, handler) { actionHandlers[name] = handler; },
+            function(name, handler) { actionHandlers.set(name, handler); },
             function(msg) { logMessage(msg, 'server'); applyFallback(iframe.contentWindow, msg); },
             actionHelper
           );
@@ -765,18 +783,6 @@
     });
 
     // Page header — same pattern as all other pages
-    var pageHeader = {
-      t: 'div', a: { class: 'bw_site_pages_header' },
-      c: {
-        t: 'div', a: { class: 'content-container wide', style: 'padding-top:0;padding-bottom:0' },
-        c: [
-          { t: 'h1', c: 'bwserve sandbox' },
-          { t: 'p', a: { class: 'subtitle' },
-            c: 'Write server-side bwserve code on the left. Click Run to see the client render on the right.' }
-        ]
-      }
-    };
-
     var contentWrapper = {
       t: 'div', a: { class: 'content-container wide' }, c: [
         // Preset bar
@@ -978,7 +984,7 @@
       ]
     };
 
-    bw.DOM('#app', [pageHeader, contentWrapper]);
+    bw.DOM('#app', contentWrapper);
 
     // Initialize the iframe on page load so it shows "Waiting for server code..."
     // and bitwrench is pre-loaded for when the user clicks Run

@@ -1,18 +1,22 @@
 #!/bin/sh
-# Guard against accidental pushes to main.
-# Only the release script (which sets BW_RELEASE_PUSH=1) is allowed to push main.
-# Install: cp tools/hooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
-#   or:    npm run prepare  (does this automatically)
+# Refuse any push to main from this machine.
+#
+# Nothing local pushes main. `npm run release` pushes the release branch and
+# opens a pull request; GitHub squash-merges it once CI and CodeQL pass (a
+# ruleset on main requires that, with no bypass). The ruleset is the control;
+# this hook is the early, local copy of the same rule, so a slip fails here in
+# a millisecond instead of at the remote.
+#
+# Install: npm run prepare   (copies this file to .git/hooks/pre-push)
 
 while read local_ref local_sha remote_ref remote_sha; do
   if echo "$remote_ref" | grep -qE 'refs/heads/(main|master)$'; then
-    if [ "$BW_RELEASE_PUSH" != "1" ]; then
-      echo ""
-      echo "BLOCKED: Direct push to main is not allowed."
-      echo "Use 'npm run release' to build, test, and push via the release pipeline."
-      echo ""
-      exit 1
-    fi
+    echo ""
+    echo "BLOCKED: main is never pushed from a machine."
+    echo "Releases land through the pull request that 'npm run release' opens;"
+    echo "GitHub merges it when the required checks pass."
+    echo ""
+    exit 1
   fi
 done
 

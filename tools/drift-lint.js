@@ -283,7 +283,7 @@ var RULES = [
     // people to download a bundle from two minor versions back.
     id: 'stale-cdn-pin',
     pattern: new RegExp('bitwrench@(?!(?:' +
-      [PKG_VERSION, RELEASED_VERSION].map(function(v) { return v.replace(/\./g, '\\.'); }).join('|') +
+      [PKG_VERSION, RELEASED_VERSION].map(function(v) { return v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') +
       ')\\b)\\d+\\.\\d+\\.\\d+', 'g'),
     message: 'pinned bitwrench version is neither the current release (' +
       RELEASED_VERSION + ') nor this one (' + PKG_VERSION +
@@ -755,7 +755,7 @@ for (var di = 0; di < SCAN_DIRS.length; di++) {
       if (!existsSync(full)) continue;
       var lines = readFileSync(full, 'utf8').split('\n');
       for (var l = 0; l < lines.length; l++) {
-        if (new RegExp('^\\s*bw\\.' + name.replace(/\$/g, '\\$') + '\\s*=').test(lines[l])) {
+        if (new RegExp('^\\s*bw\\.' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*=').test(lines[l])) {
           where = { file: 'src/' + files[i], line: l + 1 };
           break;
         }
@@ -876,7 +876,7 @@ for (var di = 0; di < SCAN_DIRS.length; di++) {
     for (var i = 0; i < dtsLines.length; i++) {
       if (new RegExp('^export interface ' + iface + '\\b').test(dtsLines[i])) inIface = true;
       else if (inIface && /^\}/.test(dtsLines[i])) return 0;
-      if (inIface && key && new RegExp('^\\s*' + key.replace(/\$/g, '\\$') + '\\??\\s*:').test(dtsLines[i])) return i + 1;
+      if (inIface && key && new RegExp('^\\s*' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\??\\s*:').test(dtsLines[i])) return i + 1;
       if (inIface && !key) return i + 1;
     }
     return 0;

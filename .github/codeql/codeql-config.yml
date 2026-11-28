@@ -9,6 +9,13 @@
 # CLI with paths from the test environment and assert on URL substrings,
 # which CodeQL reads as injection and sanitization defects. Of the 56 open
 # alerts on 2026-11-22, 16 were in test/. The suites never ship.
+#
+# tmp/ and coverage/ are gitignored scratch and c8 output. They never reach
+# GitHub, but `npm run codeql:local` (tools/codeql-local.sh) scans the working
+# tree with this same config, and a stray copy of a source file in tmp/ would
+# double every finding in it. `**/build` is the gitignored output of the
+# embedded cmake examples; its dependency files end in .ts and are not
+# TypeScript, so the extractor reports them as parse errors on a local scan.
 name: "bitwrench"
 paths-ignore:
   - dist
@@ -17,3 +24,6 @@ paths-ignore:
   - node_modules
   - test
   - tests
+  - tmp
+  - coverage
+  - '**/build'

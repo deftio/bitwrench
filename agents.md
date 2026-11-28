@@ -524,9 +524,9 @@ by tools. Point users at them; do not reimplement them.
 ## Commit and release rules
 
 - NEVER commit directly to main -- work on feature branches
-- NEVER push feature branches to GitHub -- only main is pushed
+- NEVER push main from a machine -- `npm run release` opens the release pull request and GitHub squash-merges it when CI and CodeQL pass (ruleset, no bypass)
+- NEVER push feature branches by hand -- the release script pushes the one it opens the PR from
 - NEVER run npm publish or create tags manually -- CI owns this
-- Run `npm run release` on feature branch, then squash-merge to main
 - Bundle budget: 48 KB gzipped for both UMD and ESM, 30 KB for lean, measured on the shipped .gz (raised from 47 KB in 2.1.15; each raise and its reason is in `tools/release.js`)
 
 <!-- drift-lint:ignore-start: removal documentation must name the removed APIs -->

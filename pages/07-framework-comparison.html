@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bitwrench - Framework Comparison</title>
+  <meta name="description" content="Map what you know from React, Vue, Svelte, Bootstrap and SolidJS to bitwrench patterns: components, state, styling and routing side by side.">
+  <link rel="canonical" href="https://deftio.github.io/bitwrench/pages/07-framework-comparison.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bitwrench.js">
+  <meta property="og:title" content="Bitwrench - Framework Comparison">
+  <meta property="og:description" content="Map what you know from React, Vue, Svelte, Bootstrap and SolidJS to bitwrench patterns: components, state, styling and routing side by side.">
+  <meta property="og:url" content="https://deftio.github.io/bitwrench/pages/07-framework-comparison.html">
+  <meta property="og:image" content="https://deftio.github.io/bitwrench/images/bitwrench-social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="bitwrench.js: build web UIs from plain JavaScript objects">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   <script src="../dist/bitwrench.umd.min.js"></script>
   <script src="../dist/bitwrench-code-edit.umd.min.js"></script>
@@ -12,6 +24,13 @@
 </head>
 <body>
   <div id="example-nav"></div>
+
+  <div class="bw_site_pages_header">
+    <div style="padding-top: 0; padding-bottom: 0;" class="content-container wide">
+      <h1>Framework Comparison</h1>
+      <p class="subtitle">Map your domain knowledge from React, Vue, Svelte, Bootstrap, SolidJS, and other frameworks to bitwrench patterns.</p>
+    </div>
+  </div>
   <div id="app"></div>
 
   <script>
@@ -117,17 +136,6 @@
     // =========================================================================
     // Build page structure as TACO objects
     // =========================================================================
-
-    var pageHeader = {
-      t: 'div', a: { class: 'bw_site_pages_header' },
-      c: {
-        t: 'div', a: { class: 'content-container wide', style: 'padding-top: 0; padding-bottom: 0;' },
-        c: [
-          { t: 'h1', c: 'Framework Comparison' },
-          { t: 'p', a: { class: 'subtitle' }, c: 'Map your domain knowledge from React, Vue, Svelte, Bootstrap, SolidJS, and other frameworks to bitwrench patterns.' }
-        ]
-      }
-    };
 
     // -- Intro section --
     var introSection = {
@@ -345,7 +353,7 @@
     // =========================================================================
     // Mount page structure
     // =========================================================================
-    bw.DOM('#app', [pageHeader, contentWrapper]);
+    bw.DOM('#app', contentWrapper);
 
     // =========================================================================
     // Reusable helpers

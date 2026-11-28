@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bitwrench - HTML Generation</title>
+  <meta name="description" content="Generate HTML snippets and full pages from TACO objects with bw.html() and bw.htmlPage(), for static sites, reports and server rendering.">
+  <link rel="canonical" href="https://deftio.github.io/bitwrench/pages/15-html-generation.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bitwrench.js">
+  <meta property="og:title" content="Bitwrench - HTML Generation">
+  <meta property="og:description" content="Generate HTML snippets and full pages from TACO objects with bw.html() and bw.htmlPage(), for static sites, reports and server rendering.">
+  <meta property="og:url" content="https://deftio.github.io/bitwrench/pages/15-html-generation.html">
+  <meta property="og:image" content="https://deftio.github.io/bitwrench/images/bitwrench-social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="bitwrench.js: build web UIs from plain JavaScript objects">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   <script src="../dist/bitwrench.umd.min.js"></script>
   <script src="../dist/bitwrench-code-edit.umd.min.js"></script>
@@ -13,6 +25,13 @@
 </head>
 <body>
   <div id="example-nav"></div>
+
+  <div class="bw_site_pages_header">
+    <div style="padding-top: 0; padding-bottom: 0;" class="content-container wide">
+      <h1>HTML Generation</h1>
+      <p class="subtitle">Bitwrench can also generate HTML snippets and full pages, including interactivity and functions, in the same way that it generates web applications. It does this by serializing {taco} streams to true HTML strings, including shims for CSS and functions as needed, using the <code style="background: rgba(255,255,255,0.15); color: #fff;">bw.html()</code> and <code style="background: rgba(255,255,255,0.15); color: #fff;">bw.htmlPage()</code> functions.</p>
+    </div>
+  </div>
   <div id="app"></div>
 
   <script>
@@ -506,23 +525,6 @@
     // =========================================================================
     bw.DOM('#app', {
       t: 'div', c: [
-        // Hero header
-        {
-          t: 'div', a: { class: 'bw_site_pages_header' },
-          c: {
-            t: 'div', a: { class: 'content-container wide', style: 'padding-top: 0; padding-bottom: 0;' },
-            c: [
-              { t: 'h1', c: 'HTML Generation' },
-              { t: 'p', a: { class: 'subtitle' }, c: [
-                'Bitwrench can also generate HTML snippets and full pages, including interactivity and functions, in the same way that it generates web applications. It does this by serializing {taco} streams to true HTML strings, including shims for CSS and functions as needed, using the ',
-                { t: 'code', a: { style: 'background: rgba(255,255,255,0.15); color: #fff;' }, c: 'bw.html()' },
-                ' and ',
-                { t: 'code', a: { style: 'background: rgba(255,255,255,0.15); color: #fff;' }, c: 'bw.htmlPage()' },
-                ' functions.'
-              ]}
-            ]
-          }
-        },
         // Content sections
         {
           t: 'div', a: { class: 'content-container wide' },

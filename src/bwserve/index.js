@@ -296,9 +296,11 @@ class BwServeApp {
         return;
       }
 
+      // codeql[js/path-injection] resolved against the static root and rejected unless it equals the root or starts with root+sep (containment guard above); the query does not recognise the guard
       if (existsSync(resolvedPath) && statSync(resolvedPath).isFile()) {
         var ext = extname(resolvedPath);
         var mime = MIME_TYPES[ext] || 'application/octet-stream';
+        // codeql[js/path-injection] resolved against the static root and rejected unless it equals the root or starts with root+sep (containment guard above); the query does not recognise the guard
         var content = readFileSync(resolvedPath);
         res.writeHead(200, { 'Content-Type': mime });
         res.end(content);
@@ -307,13 +309,16 @@ class BwServeApp {
       // Directory index resolution: /foo/ => /foo/index.html
       if (path.endsWith('/')) {
         var indexPath = join(resolvedPath, 'index.html');
+        // codeql[js/path-injection] resolved against the static root and rejected unless it equals the root or starts with root+sep (containment guard above); the query does not recognise the guard
         if (existsSync(indexPath) && statSync(indexPath).isFile()) {
+          // codeql[js/path-injection] resolved against the static root and rejected unless it equals the root or starts with root+sep (containment guard above); the query does not recognise the guard
           var indexContent = readFileSync(indexPath);
           res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
           res.end(indexContent);
           return;
         }
         // Directory listing when no index.html
+        // codeql[js/path-injection] resolved against the static root and rejected unless it equals the root or starts with root+sep (containment guard above); the query does not recognise the guard
         if (this.dirList && existsSync(resolvedPath) && statSync(resolvedPath).isDirectory()) {
           var listing = this._generateDirListing(path, resolvedPath);
           res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -322,12 +327,15 @@ class BwServeApp {
         }
       }
       // Bare directory without trailing slash: /foo => 301 to /foo/
+      // codeql[js/path-injection] resolved against the static root and rejected unless it equals the root or starts with root+sep (containment guard above); the query does not recognise the guard
       if (!path.endsWith('/') && existsSync(resolvedPath) && statSync(resolvedPath).isDirectory()) {
         var qs = url.split('?')[1];
         // One leading slash: a request for "//sub" would otherwise redirect to
-        // "//sub/", which a browser reads as a host, not a path (CodeQL
+        // "//sub/", which a browser reads as a host, not a path; browsers
+        // treat a backslash there the same way, so both are stripped (CodeQL
         // js/server-side-unvalidated-url-redirection).
-        var location = '/' + path.replace(/^\/+/, '') + '/' + (qs ? '?' + qs : '');
+        var location = '/' + path.replace(/^[/\\]+/, '') + '/' + (qs ? '?' + qs : '');
+        // codeql[js/server-side-unvalidated-url-redirection] Location is '/' plus the request path with its leading slashes and backslashes removed, so it is always an absolute path on this origin
         res.writeHead(301, { 'Location': location });
         res.end();
         return;
@@ -551,6 +559,7 @@ class BwServeApp {
    * @returns {string} HTML page
    */
   _generateDirListing(urlPath, dirPath) {
+    // codeql[js/path-injection] dirPath is the containment-checked resolvedPath from the static handler above
     var entries = readdirSync(dirPath);
     var dirs = [];
     var files = [];
@@ -559,6 +568,7 @@ class BwServeApp {
       var name = entries[i];
       var fullPath = join(dirPath, name);
       try {
+        // codeql[js/path-injection] dirPath is the containment-checked resolvedPath from the static handler above
         var st = statSync(fullPath);
         if (st.isDirectory()) {
           dirs.push({ name: name + '/', size: '-' });

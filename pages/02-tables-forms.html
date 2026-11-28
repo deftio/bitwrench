@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bitwrench - Tables & Forms</title>
+  <meta name="description" content="Interactive data tables, sortable columns, forms with validation and pagination, built from plain JavaScript objects with bitwrench.">
+  <link rel="canonical" href="https://deftio.github.io/bitwrench/pages/02-tables-forms.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bitwrench.js">
+  <meta property="og:title" content="Bitwrench - Tables & Forms">
+  <meta property="og:description" content="Interactive data tables, sortable columns, forms with validation and pagination, built from plain JavaScript objects with bitwrench.">
+  <meta property="og:url" content="https://deftio.github.io/bitwrench/pages/02-tables-forms.html">
+  <meta property="og:image" content="https://deftio.github.io/bitwrench/images/bitwrench-social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="bitwrench.js: build web UIs from plain JavaScript objects">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   <script src="../dist/bitwrench.umd.min.js"></script>
   <script src="shared-nav.js"></script>
@@ -1228,6 +1240,7 @@ bw.makeTabs({
         name: names[Math.floor(Math.random() * names.length)] + ' ' + i,
         position: positions[Math.floor(Math.random() * positions.length)],
         department: departments[Math.floor(Math.random() * departments.length)],
+        // codeql[js/insecure-randomness] demo data for the table examples, not a token
         salary: 60000 + Math.floor(Math.random() * 80000),
         startDate: new Date(2020 + Math.floor(Math.random() * 4), Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1).toISOString().split('T')[0]
       });

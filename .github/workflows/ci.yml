@@ -48,6 +48,21 @@ jobs:
       - name: Test with coverage
         run: npm test
 
+      # A release commit carries dist/. Before the release PR can merge, the
+      # committed dist/ must be a byte-for-byte rebuild of the commit
+      # (tools/verify-dist-reproducible.sh); the publish workflow checks the
+      # same thing again before anything ships. Only release commits are held
+      # to it: a PR that does not bump the version is not asked to rebuild dist/.
+      - name: dist/ matches a fresh build (release commits)
+        if: matrix.node-version == 22
+        run: |
+          V="$(node -p 'require("./package.json").version')"
+          if npm view "bitwrench@$V" version >/dev/null 2>&1; then
+            echo "bitwrench@$V is already on npm: not a release commit, skipping"
+          else
+            bash tools/verify-dist-reproducible.sh
+          fi
+
       - name: Upload coverage
         if: matrix.node-version == 22
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1

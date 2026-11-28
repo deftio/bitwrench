@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bitwrench - Embedded Web Dashboards</title>
+  <meta name="description" content="Web dashboards for microcontrollers: the device serves JSON and bitwrench renders the UI in the browser. ESP32, Pico W and Raspberry Pi examples.">
+  <link rel="canonical" href="https://deftio.github.io/bitwrench/pages/20-embedded.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bitwrench.js">
+  <meta property="og:title" content="Bitwrench - Embedded Web Dashboards">
+  <meta property="og:description" content="Web dashboards for microcontrollers: the device serves JSON and bitwrench renders the UI in the browser. ESP32, Pico W and Raspberry Pi examples.">
+  <meta property="og:url" content="https://deftio.github.io/bitwrench/pages/20-embedded.html">
+  <meta property="og:image" content="https://deftio.github.io/bitwrench/images/bitwrench-social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="bitwrench.js: build web UIs from plain JavaScript objects">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   <script src="../dist/bitwrench.umd.min.js"></script>
   <script src="shared-nav.js"></script>
@@ -11,6 +23,13 @@
 </head>
 <body>
   <div id="example-nav"></div>
+
+  <div class="emb-hero">
+    <div class="content-container">
+      <h1>Embedded Web Dashboards</h1>
+      <p class="tagline">Your $6 microcontroller just became a web server.</p>
+    </div>
+  </div>
   <div id="app"></div>
 
   <script>
@@ -134,16 +153,6 @@
     // =========================================================================
     // Section 1: Hero
     // =========================================================================
-    var hero = {
-      t: 'div', a: { class: 'emb-hero' },
-      c: [
-        { t: 'div', a: { class: 'content-container' }, c: [
-          { t: 'h1', c: 'Embedded Web Dashboards' },
-          { t: 'p', a: { class: 'tagline' }, c: 'Your $6 microcontroller just became a web server.' }
-        ]}
-      ]
-    };
-
     // =========================================================================
     // Section 2: Architecture
     // =========================================================================
@@ -523,7 +532,7 @@
       ]
     };
 
-    bw.DOM('#app', [hero, content]);
+    bw.DOM('#app', content);
 
     // Post-mount: render language tabs
     renderTabs();

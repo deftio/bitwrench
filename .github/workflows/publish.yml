@@ -1,26 +1,47 @@
 name: Publish to npm
 
+# Publishes the commit that CI just tested on main, in this order: verify the
+# committed dist/ is a byte-identical rebuild, run the tests, publish to npm,
+# then tag and create the GitHub Release. Every step after the npm check is
+# idempotent, so a re-run of a failed run completes the release rather than
+# duplicating or skipping parts of it.
+#
+# There is deliberately no manual trigger. Before 2.1.17 a workflow_dispatch
+# published whatever main was at that moment without a CI result, and the
+# workflow_run path checked out the current tip of main rather than the commit
+# CI had tested, so a second push in that window went out untested. This
+# workflow publishes head_sha and nothing else.
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
-  workflow_dispatch:
+
+# One publish at a time, in order; two releases close together would otherwise
+# race on the "already on npm" check and the tag push.
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # A push to main that passed CI, and nothing else. PR runs of CI complete
+    # with event == pull_request and are not publishes.
     if: >
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push')
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
 
     permissions:
-      contents: write
-      id-token: write
+      contents: write     # push the tag, create the release
+      id-token: write     # OIDC trusted publishing to npm, with provenance
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # The exact commit CI tested, not whatever main points at now.
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Use Node.js 22
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020  # v7.0.0
@@ -36,8 +57,10 @@ jobs:
         # suite pass without them.
         run: npm ci --ignore-scripts
 
-      - name: Build
-        run: npm run build
+      - name: Rebuild and require dist/ to match git
+        # What ships (the tarball below, the release assets) is the committed
+        # dist/. This proves it is what this commit builds, on this runner.
+        run: bash tools/verify-dist-reproducible.sh
 
       - name: Test
         run: npm test
@@ -52,8 +75,19 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create tag and GitHub Release
+      - name: Publish to npm
         if: steps.check_npm.outputs.published == 'false'
+        # First of the irreversible steps: a version on npm can never be
+        # replaced, and a tag without a package is recoverable while a package
+        # without a tag is the state that confuses everyone. npm is pinned,
+        # not floating: this step runs with id-token: write and publishes as
+        # the project, so an unpinned `npm@latest` resolved at run time would
+        # be the least-reviewed and most-privileged code in the pipeline.
+        run: npx -y npm@12.1.0 publish --provenance --access public
+
+      - name: Create tag and GitHub Release
+        # Not gated on the npm check: each half checks for its own existence,
+        # so a re-run after a failure here finishes the release.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -85,11 +119,3 @@ jobs:
               dist/*.js dist/*.js.map dist/*.css \
               dist/*.cjs dist/*.cjs.map dist/*.gz dist/*.d.ts
           fi
-
-      - name: Publish to npm
-        if: steps.check_npm.outputs.published == 'false'
-        # npm is pinned, not floating. This step runs with id-token: write and
-        # publishes to the registry as the project, so an unpinned `npm@latest`
-        # resolved at run time would be the least-reviewed and most-privileged
-        # code in the pipeline. Bump this deliberately, like any other pin.
-        run: npx -y npm@12.1.0 publish --provenance --access public

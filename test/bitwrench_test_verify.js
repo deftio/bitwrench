@@ -933,3 +933,24 @@ describe('attr-typo and SVG attributes (#126)', function() {
     assert.strictEqual(f[0].hint, 'class');
   });
 });
+
+// =========================================================================
+// raw-unsafe: the handler regex must be linear in the length of the string
+// =========================================================================
+// RAW_HANDLER scanned `<[^>]*` before looking for the handler, so every `<`
+// restarted a scan to the end of the string: quadratic on a long run of `<`
+// (CodeQL js/polynomial-redos, alert #350). 100,000 `<` took seconds; the
+// class excludes `<` now and the same input takes a millisecond.
+describe('verify raw-unsafe handler regex is linear', function() {
+  it('a long run of "<" with no handler returns in bounded time', function() {
+    var v = '<'.repeat(100000);
+    var t = Date.now();
+    var findings = verify({ __bw_raw: true, v: v });
+    var ms = Date.now() - t;
+    assert.ok(ms < 500, 'verify took ' + ms + ' ms on 100,000 "<"');
+    assert.ok(!findings.some(function(f) { return f.code === 'raw-unsafe'; }));
+    // The tightened class still catches a handler at an attribute boundary.
+    var hit = verify({ __bw_raw: true, v: '<img src=x onerror="steal()">' });
+    assert.ok(hit.some(function(f) { return f.code === 'raw-unsafe'; }));
+  });
+});
