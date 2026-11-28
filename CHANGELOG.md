@@ -95,6 +95,25 @@ release are the maintainer's.
   files, including across the midnight between build and merge. CI runs it
   on release commits before the PR can merge; the publish workflow runs it
   again before publishing.
+- **The first CI run of that check, on this release's own PR (#152), found
+  two outputs that depended on the build machine, and the release script
+  lost a word to the shell.** The thirteen `.gz` files carried the gzip
+  header's OS byte for macOS (19) where Linux writes 3, and a different zlib
+  build can emit a different stream for the same input, so the gzip step
+  now writes OS byte 3 and keeps an existing `.gz` whenever it inflates to
+  the exact payload being written (`tools/lib/gz-artifact.cjs`); the size
+  gate measures the file that ships. The three `bitwrench-debug` source maps
+  carried the absolute path of the checkout, written by
+  `@rollup/plugin-commonjs` into its synthetic entry module; a Rollup pass
+  now rewrites the checkout root to `.` in every map, so no release records
+  the maintainer's directory layout. And the squash subject reached GitHub
+  as "a push to  now" because `execSync` hands the command to `sh`, which
+  expands backticks inside double quotes; values that are not the script's
+  own literals are now single-quoted (`tools/lib/shell.js`), a retry clears
+  the previous attempt's auto-merge before recording the corrected subject,
+  and a long subject is cut at a word boundary. Tests hold every shipped
+  `.map` free of checkout paths and every `.gz` to its bundle and OS byte 3
+  (16 failed before the fix), and cover the gzip and quoting helpers.
 - **The publish workflow publishes the tested commit, once, in a safe
   order.** It checks out the commit the CI run tested rather than the tip of
   `main` (a second push in that window went out untested before), has no

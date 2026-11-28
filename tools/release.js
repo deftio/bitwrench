@@ -34,6 +34,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'fs
 import { gzipSync } from 'zlib';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { shq } from './lib/shell.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -177,7 +178,9 @@ function subjectFromChangelog(section) {
   const stop = s.search(/\.(\s|$)/);
   if (stop !== -1) s = s.slice(0, stop);
   s = s.replace(/\*\*/g, '').trim();
-  return s.length > 65 ? s.slice(0, 62).trimEnd() + '...' : s;
+  // Cut at a word boundary: "...push to `main` now al..." is what a mid-word
+  // cut looks like in `git log`.
+  return s.length > 65 ? s.slice(0, 62).replace(/\s+\S*$/, '').trimEnd() + '...' : s;
 }
 
 function fileSize(filePath) {
@@ -748,8 +751,8 @@ if (ask('  Push the branch and open the release pull request? (y/n) ') === 'n') 
   console.log(`
   Skipped. To do it by hand later:
     git push -u origin ${branch}
-    gh pr create --base main --head ${branch} --title "${subject}" --body-file .git/BW_RELEASE_BODY
-    gh pr merge --squash --auto --subject "${subject}" --body-file .git/BW_RELEASE_BODY
+    gh pr create --base main --head ${branch} --title ${shq(subject)} --body-file .git/BW_RELEASE_BODY
+    gh pr merge --squash --auto --subject ${shq(subject)} --body-file .git/BW_RELEASE_BODY
 `);
   process.exit(0);
 }
@@ -768,13 +771,18 @@ run(`git push -u origin ${branch}`);
 // One PR per branch: a retry after a failed check reuses the open one.
 let prNumber = runQuiet(
   `gh pr list --base main --head ${branch} --state open --json number --jq '.[0].number // empty'`);
+// Single-quoted for sh: the subject carries backticks and may carry quotes,
+// and a double-quoted string is still expanded by the shell (tools/lib/shell.js).
 const prArgs = [
-  `--title ${JSON.stringify(subject)}`,
-  `--body-file ${JSON.stringify(bodyPath)}`
+  `--title ${shq(subject)}`,
+  `--body-file ${shq(bodyPath)}`
 ].join(' ');
 if (prNumber) {
   console.log(`  Reusing open PR #${prNumber}`);
   run(`gh pr edit ${prNumber} ${prArgs}`);
+  // Auto-merge was enabled on the previous attempt with that attempt's
+  // subject. Clear it so the enable below records the current one.
+  try { execSync(`gh pr merge ${prNumber} --disable-auto`, { cwd: root, stdio: 'pipe' }); } catch { /* not enabled */ }
 } else {
   run(`gh pr create --base main --head ${branch} ${prArgs}`);
   prNumber = runQuiet(`gh pr list --base main --head ${branch} --state open --json number --jq '.[0].number'`);
@@ -785,7 +793,7 @@ const prUrl = runQuiet(`gh pr view ${prNumber} --json url --jq .url`);
 // PR's head commit. The subject and body are passed explicitly as well as
 // being the PR's, so the squash commit message does not depend on anyone
 // having edited the PR in the meantime.
-run(`gh pr merge ${prNumber} --squash --auto --subject ${JSON.stringify(subject)} --body-file ${JSON.stringify(bodyPath)}`);
+run(`gh pr merge ${prNumber} --squash --auto --subject ${shq(subject)} --body-file ${shq(bodyPath)}`);
 
 if (NO_WAIT) {
   step('Pull request open');

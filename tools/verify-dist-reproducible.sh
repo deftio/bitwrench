@@ -15,6 +15,14 @@
 # src/version.js records and the comparison is deterministic, including
 # across the midnight between the build and the merge.
 #
+# Two outputs used to depend on the machine instead (found by this script's
+# first CI run, PR #152): the .gz files, whose bytes vary with the OS and the
+# zlib build, and the debug source maps, which carried the checkout path.
+# The gzip step now keeps a committed .gz that inflates to the payload being
+# built (tools/lib/gz-artifact.cjs), and rollup.config.js strips the checkout
+# root from every map, so this rebuild runs on top of the committed dist/,
+# never from a clean one.
+#
 # Runs in .github/workflows/ci.yml on release commits and again in
 # .github/workflows/publish.yml before publishing. Locally:
 #

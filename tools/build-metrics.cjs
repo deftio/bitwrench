@@ -15,6 +15,7 @@ var fs = require('fs');
 var path = require('path');
 var zlib = require('zlib');
 var childProcess = require('child_process');
+var gzArtifact = require('./lib/gz-artifact.cjs');
 
 var ROOT = path.resolve(__dirname, '..');
 var DBG_DIR = path.join(ROOT, 'dbg');
@@ -178,19 +179,25 @@ async function main() {
     var bundlePath = path.join(ROOT, 'dist', bundleFile);
     try {
       var bundleBuf = fs.readFileSync(bundlePath);
-      var gzBuf = zlib.gzipSync(bundleBuf, { level: 9 });
+      var gzBuf;
+      // Write .gz file for minified bundles (useful for embedded/SPIFFS).
+      // CJS builds end in .min.cjs, not .min.js -- a bare '.min.js' substring
+      // test silently skipped every one of them.
+      if (bundleFile.indexOf('.min.js') !== -1 || bundleFile.indexOf('.min.cjs') !== -1) {
+        // Kept, not rewritten, when the existing .gz already holds this exact
+        // payload: see tools/lib/gz-artifact.cjs for why a rebuild elsewhere
+        // would otherwise produce different bytes. The size recorded is the
+        // size of the file that ships.
+        gzBuf = gzArtifact.writeGzipIfChanged(bundlePath + '.gz', bundleBuf).gz;
+        gzCount++;
+      } else {
+        gzBuf = gzArtifact.gzipArtifact(bundleBuf);
+      }
       bundles.push({
         file: bundleFile,
         bytes: bundleBuf.length,
         gzipBytes: gzBuf.length
       });
-      // Write .gz file for minified bundles (useful for embedded/SPIFFS).
-      // CJS builds end in .min.cjs, not .min.js -- a bare '.min.js' substring
-      // test silently skipped every one of them.
-      if (bundleFile.indexOf('.min.js') !== -1 || bundleFile.indexOf('.min.cjs') !== -1) {
-        fs.writeFileSync(bundlePath + '.gz', gzBuf);
-        gzCount++;
-      }
     } catch (e) {
       // skip missing bundles
     }
