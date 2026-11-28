@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thinking in Bitwrench</title>
   <meta name="description" content="A guide to building web UIs with plain JavaScript objects — the bitwrench design philosophy.">
+  <link rel="canonical" href="https://deftio.github.io/bitwrench/pages/thinking-in-bitwrench.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bitwrench.js">
+  <meta property="og:title" content="Thinking in Bitwrench">
+  <meta property="og:description" content="A guide to building web UIs with plain JavaScript objects — the bitwrench design philosophy.">
+  <meta property="og:url" content="https://deftio.github.io/bitwrench/pages/thinking-in-bitwrench.html">
+  <meta property="og:image" content="https://deftio.github.io/bitwrench/images/bitwrench-social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="bitwrench.js: build web UIs from plain JavaScript objects">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   <script src="../dist/bitwrench.umd.min.js"></script>
   <script src="shared-nav.js"></script>
@@ -13,6 +24,13 @@
 </head>
 <body>
   <div id="example-nav"></div>
+
+  <div class="bw_site_pages_header">
+    <div style="padding-top:0;padding-bottom:0" class="content-container wide">
+      <h1>Thinking in Bitwrench</h1>
+      <p class="subtitle">A guide to building web UIs with plain JavaScript objects. Assumes familiarity with HTML, CSS, and JavaScript.</p>
+    </div>
+  </div>
   <div id="app"></div>
 
   <script>
@@ -122,16 +140,6 @@
     bw.DOM('#app', {
       t: 'div',
       c: [
-        {
-          t: 'div', a: { class: 'bw_site_pages_header' },
-          c: {
-            t: 'div', a: { class: 'content-container wide', style: 'padding-top:0;padding-bottom:0' },
-            c: [
-              { t: 'h1', c: 'Thinking in Bitwrench' },
-              { t: 'p', a: { class: 'subtitle' }, c: 'A guide to building web UIs with plain JavaScript objects. Assumes familiarity with HTML, CSS, and JavaScript.' }
-            ]
-          }
-        },
         { t: 'div', a: { class: 'content-container wide' },
           c: { t: 'div', a: { class: 'doc-card', id: 'doc-content' },
             c: { t: 'p', a: { style: 'color:#444' }, c: 'Loading...' }

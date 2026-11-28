@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Self-hosted live UI on ESP32 — Bitwrench Blog</title>
   <meta name="description" content="Build a complete self-hosted dashboard on ESP32: the device serves JSON, Bitwrench renders the UI in the browser. No cloud, no HTML from the chip.">
+  <link rel="canonical" href="https://deftio.github.io/bitwrench/blog/esp32-self-hosted-ui.html">
+  <!-- Draft (blog-posts.js status: draft). Remove the robots tag when it is published. -->
+  <meta name="robots" content="noindex, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bitwrench.js">
+  <meta property="og:title" content="Self-hosted live UI on ESP32 — Bitwrench Blog">
+  <meta property="og:description" content="Build a complete self-hosted dashboard on ESP32: the device serves JSON, Bitwrench renders the UI in the browser. No cloud, no HTML from the chip.">
+  <meta property="og:url" content="https://deftio.github.io/bitwrench/blog/esp32-self-hosted-ui.html">
+  <meta property="og:image" content="https://deftio.github.io/bitwrench/images/bitwrench-social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="bitwrench.js: build web UIs from plain JavaScript objects">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   <script src="../dist/bitwrench.umd.min.js"></script>
   <script src="../pages/site.js"></script>
@@ -13,6 +26,13 @@
 </head>
 <body>
   <div id="example-nav"></div>
+
+  <div class="bw_site_pages_header">
+    <div class="content-container wide" style="padding-top: 0; padding-bottom: 0;">
+      <h1 class="bw_site_pages_header_title">Self-hosted live UI on ESP32</h1>
+      <p class="bw_site_pages_header_subtitle">Adafruit-style build: one board, flash, browser — a complete dashboard with no cloud.</p>
+    </div>
+  </div>
   <div id="app"></div>
 
   <script>
@@ -82,10 +102,6 @@
     bw.DOM('#app', {
       t: 'div',
       c: [
-        site.makePageHeader(
-          'Self-hosted live UI on ESP32',
-          'Adafruit-style build: one board, flash, browser — a complete dashboard with no cloud.'
-        ),
         {
           t: 'div',
           a: { class: 'content-container wide' },

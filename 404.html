@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>bitwrench.js - Page not found</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/x-icon" href="/bitwrench/images/favicon.ico">
+  <!-- GitHub Pages serves this file for any missing path under /bitwrench/, at
+       any depth, so every reference is absolute. The text below is readable
+       before the script runs; the script only styles it. -->
+  <script src="https://cdn.jsdelivr.net/npm/bitwrench@2/dist/bitwrench.umd.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <h1>Page not found</h1>
+    <p>There is no page at this address. The documentation starts at
+      <a href="/bitwrench/pages/">deftio.github.io/bitwrench/pages/</a>.</p>
+  </div>
+  <script>
+    if (window.bw) {
+      bw.loadStyles();
+      bw.DOM('#app', { t: 'div', a: { class: 'bw_container', style: 'max-width: 40rem; margin: 4rem auto;' }, c:
+        bw.makeCard({
+          title: 'Page not found',
+          content: { t: 'div', c: [
+            { t: 'p', c: 'There is no page at this address. It may have moved when the documentation was reorganised.' },
+            { t: 'p', c: [
+              { t: 'a', a: { href: '/bitwrench/pages/', class: 'bw_btn bw_btn_primary' }, c: 'Documentation' }, ' ',
+              { t: 'a', a: { href: '/bitwrench/pages/08-api-reference.html', class: 'bw_btn bw_btn_secondary' }, c: 'API Reference' }, ' ',
+              { t: 'a', a: { href: 'https://github.com/deftio/bitwrench', class: 'bw_btn bw_btn_secondary' }, c: 'GitHub' }
+            ]}
+          ]}
+        })
+      });
+    }
+  </script>
+</body>
+</html>

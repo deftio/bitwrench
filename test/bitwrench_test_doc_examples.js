@@ -24,7 +24,7 @@ import verify from "../src/bitwrench-verify.js";
 import utilCSS from "../src/bitwrench-util-css.js";
 utilCSS.install(bw);
 import jsdom from 'jsdom';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 const { JSDOM } = jsdom;
@@ -235,6 +235,27 @@ function assertMountedSomething(code, file, line) {
   });
 }
 
+var STUB_VERBS = ['saveClientFile', 'saveClientJSON'];
+
+describe('Doc examples', function() {
+  // The blocks run against the real bw in Node, where bw.saveClientFile
+  // writes to the process cwd. The File I/O sample in
+  // docs/thinking-in-bitwrench.md therefore left a report.txt in the
+  // repository root on every run; it was committed by accident in 2.1.12 and
+  // reappeared minutes after it was deleted in 2.1.17. The save verbs are
+  // stubbed for the duration, and the run fails if anything new is in the
+  // root afterwards, whatever wrote it.
+  var rootBefore, realVerbs = {};
+  before(function() {
+    rootBefore = readdirSync(root);
+    STUB_VERBS.forEach(function(k) { realVerbs[k] = bw[k]; bw[k] = function() {}; });
+  });
+  after(function() {
+    STUB_VERBS.forEach(function(k) { bw[k] = realVerbs[k]; });
+    var added = readdirSync(root).filter(function(f) { return rootBefore.indexOf(f) < 0; });
+    assert.deepStrictEqual(added, [], 'running the doc examples created files in the repository root');
+  });
+
 FILES.forEach(function(file) {
   describe('Doc examples run: ' + file, function() {
     var list = blocks(file);
@@ -326,4 +347,5 @@ FILES.forEach(function(file) {
       });
     });
   });
+});
 });

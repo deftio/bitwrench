@@ -68,6 +68,31 @@ CI tests enforce that `bw.getVersion().version === package.json.version`.
 - **CSS classes**: All bitwrench classes use underscores (`bw_bccl_btn`, `bw_bccl_card`, `bw_mb_3`, etc.). This is the only supported form; there is no hyphen spelling.
 - **Content escaping**: On by default. Use `bw.raw()` or `o: { raw: true }` to opt out.
 
+## Site Pages
+
+The documentation site is `pages/` and `blog/`, served by GitHub Pages from
+the repository root. Each page is a bitwrench app, and what a crawler or a
+link-preview scraper sees is the static HTML before any script runs. So a
+page has two parts, and `test/bitwrench_test_site_pages.js` holds both:
+
+- **Head.** A `<meta name="description">` of 50 to 160 characters, a
+  `<link rel="canonical">` under `https://deftio.github.io/bitwrench/`, and
+  the `og:*` and `twitter:card` tags. Copy the block from a sibling page and
+  change the description, title and URL; `og:title` must equal `<title>`,
+  `og:description` the description, `og:url` the canonical.
+- **Static hero.** The h1 and the lead sentence as HTML right after
+  `<div id="example-nav"></div>`, in the same `bw_site_pages_header` markup
+  the other pages use. Everything else mounts into `#app` as usual. Do not
+  also render the hero from the script: one copy, in HTML.
+
+A page that only works with scripts running (a test or debug page) says so
+with `<meta name="robots" content="noindex, follow">` instead of a static
+hero. `npm run build:sitemap` (part of `build:generated`) rebuilds
+`sitemap.xml` and `robots.txt` from whatever is in `pages/` and `blog/`; a
+new page is listed the first time the site is built. A new blog post starts
+as a draft: `status: 'draft'` in `blog/blog-posts.js` and the `noindex` tag
+in its head, both removed when it is published.
+
 ## Dependencies and Vendored Code
 
 Bitwrench ships with no runtime dependencies. The UI is your JSON; nothing

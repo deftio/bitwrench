@@ -1,6 +1,6 @@
 {
   "version": "2.1.17",
-  "buildDate": "2026-11-23",
+  "buildDate": "2026-11-25",
   "files": [
     {
       "file": "bitwrench-bccl.cjs",
@@ -44,7 +44,7 @@
       "raw": 307402,
       "gzipped": 91572,
       "sourceMap": true,
-      "integrity": "sha384-8Il1D/k0+GHqT0EeNhd3lQvgrBKuJ3pmFelmDEPRl8IIOdvF3BV29YBmfo/jQw2B"
+      "integrity": "sha384-BV4L4cTFAb1koFrKRdpn/sf3YhcrwpkFyGtHi1ryMkHE/RJNbeF0Vogt2Nylk8v2"
     },
     {
       "file": "bitwrench-util-color.cjs",
@@ -88,7 +88,7 @@
       "raw": 510418,
       "gzipped": 130485,
       "sourceMap": true,
-      "integrity": "sha384-3BxP+VQrhDeAEAOyjODQQxHAyRwb6Uyr9u0zZnLSf4+rGS8M4iPcNJ25WkFYDXEb"
+      "integrity": "sha384-3HNjEsPKkyZ06P3LzvH8Hv8ShQMREULPSWCcBpmhdzl4GzM3xO7joyj5d3QNJtdy"
     },
     {
       "file": "bwserve.cjs",
@@ -132,7 +132,7 @@
       "raw": 88642,
       "gzipped": 30127,
       "sourceMap": true,
-      "integrity": "sha384-QieT/5/IQ0yaX2jBAqGCvvq/b/H3QGaHmJmcB0TR+P+nw82oWHrgxMtB6SXJN2KY"
+      "integrity": "sha384-dztihYZSEWbwtfBTjKpgnsqByAPnMlWuDVv9fppSncpzgUhOssDiWJxqRG+Dcj8E"
     },
     {
       "file": "bitwrench-util-color.min.cjs",
@@ -165,7 +165,7 @@
       "raw": 174698,
       "gzipped": 48060,
       "sourceMap": true,
-      "integrity": "sha384-uCoc3M92j2IJqkCzFJfsfU6PqUJPhx5FcAWQ7mTbSr/DSoZn68v+3/f4MXRz3tJH"
+      "integrity": "sha384-xXVfqRUk0Nh2VFXie5PIdKd7cW/2elZayokx+hAYaLdVsCJkWgp7aK8xEu3S2ToD"
     },
     {
       "file": "bitwrench.css",
@@ -209,7 +209,7 @@
       "raw": 339923,
       "gzipped": 95081,
       "sourceMap": true,
-      "integrity": "sha384-65wjJYH6vmAX7I1aafMK/oS0kJubDBv6TcR93U3TWVn2I3RaDU/l9huuvP+LmG+O"
+      "integrity": "sha384-S9a1F/xmeuLXQL0XvMGKT7y+AAhcHFdNfG2kNX95DK4nBSeqYPPH8iIYJvTF/H4J"
     },
     {
       "file": "bitwrench-util-color.es5.js",
@@ -242,7 +242,7 @@
       "raw": 589522,
       "gzipped": 137286,
       "sourceMap": true,
-      "integrity": "sha384-G1CcFQ92YZIWelf/S/oTTFoOCc9tpdNhw9ZCFktklofMFoBruHI8cA9WX6meksa3"
+      "integrity": "sha384-RpCAXdGLcSOm8yuhIj59KOiKRZZJwbVxGpxaUZRbgIr683Ere3TSClQAprgghd02"
     },
     {
       "file": "bitwrench-code-edit.es5.min.js",
@@ -264,7 +264,7 @@
       "raw": 94089,
       "gzipped": 31762,
       "sourceMap": true,
-      "integrity": "sha384-zVl4x7zBDZMbZl4xaSvmsmJN+WPjJwtdW6WLmRmz55xl94IIVRFYIzyrT1zcl7EG"
+      "integrity": "sha384-U87eTN0MYbER9YTH2iJoiSc5OZNkw32RNqAVFjfWEcnOhSj6nAB80Olj/FCzFv6o"
     },
     {
       "file": "bitwrench-util-color.es5.min.js",
@@ -297,7 +297,7 @@
       "raw": 188331,
       "gzipped": 51053,
       "sourceMap": true,
-      "integrity": "sha384-98BE2n403LZPZGpyqgFMH+LKE8efYtIASstJ6obBN9sfpdvXYOpKk/GBdsf8SgU8"
+      "integrity": "sha384-QxCSf8cejcvoZr2S6jiGQzNhCmWz6Xrd3Crw6PbkIsE+0p3AJPRmQhmPH2xevYG/"
     },
     {
       "file": "bitwrench-bccl.esm.js",
@@ -330,7 +330,7 @@
       "raw": 306551,
       "gzipped": 91403,
       "sourceMap": true,
-      "integrity": "sha384-5kVNtktHHOHLdruZiHDO3e9/f+ZwlUlP/9waB9l/LOnuIuSHXTNQc0UxFB3RsWce"
+      "integrity": "sha384-aB1zPmaG0xxssDfIm3ZJSE8WVIO6p3Y3lfP/wgpFGx6hTWvHNbNUZhSkoHjhSbM1"
     },
     {
       "file": "bitwrench-util-color.esm.js",
@@ -372,9 +372,9 @@
       "component": "core",
       "minified": false,
       "raw": 510226,
-      "gzipped": 130584,
+      "gzipped": 130583,
       "sourceMap": true,
-      "integrity": "sha384-X6p/Rg7ZxEqKASHUp6PxhLRfkMIUQYWA+vfzOMQFvYw4NqCHr4uRfUD4lzYGj1bQ"
+      "integrity": "sha384-uNje4ZlzeDb6ICSeWxNScI7l+HsN1E7bRzVbfLvI1mdaqZug0ZcVh2iIAtJ+0AR/"
     },
     {
       "file": "bwserve.esm.js",
@@ -418,7 +418,7 @@
       "raw": 88075,
       "gzipped": 30022,
       "sourceMap": true,
-      "integrity": "sha384-LYXaka59XbOuq6gN4Sv51baoT0vu7ZwjT9dJEG74M+2J3sw/hKPYO8SfYhL/TmjP"
+      "integrity": "sha384-WgMH1RTXDHpkC7mjBXZoQr9MSZcKPV5XDc8zU1KGPbCSI2mEsT0tG2OIa+aaWGTe"
     },
     {
       "file": "bitwrench-util-color.esm.min.js",
@@ -462,7 +462,7 @@
       "raw": 175044,
       "gzipped": 48323,
       "sourceMap": true,
-      "integrity": "sha384-ZV5MUz6vJXxW03g+Ng1YYO+0kitKWZUV3HLmUraHkDjn8VmjpoycA5GoShmJ+3Rk"
+      "integrity": "sha384-KciAQP+SBhMxp71g6qzltmBWU981ORbxQC/b0qBCK8k+pwc5tZcfzLejSPfB1N7m"
     },
     {
       "file": "bitwrench-bccl.umd.js",
@@ -504,9 +504,9 @@
       "component": "lean",
       "minified": false,
       "raw": 323363,
-      "gzipped": 92621,
+      "gzipped": 92620,
       "sourceMap": true,
-      "integrity": "sha384-0pyN+GzkBVuvstrk+ERq0bKUtBlYSDG1sLMYy7DevJRm3mgboy9BBG4GRXpwbHqZ"
+      "integrity": "sha384-IOuSLqjsMfdQDDq2INvqo3D/qaZitzpX3YXaPZ7nTjoS2/nFOqrpPBAEE07tiL0N"
     },
     {
       "file": "bitwrench-util-color.umd.js",
@@ -550,7 +550,7 @@
       "raw": 537221,
       "gzipped": 131849,
       "sourceMap": true,
-      "integrity": "sha384-IOXJ+f7VeUyS6/03UZNs3/vtC7e5RLOCf4mz+iUVOfII+dgo9h7a+0yvmuBNrrFC"
+      "integrity": "sha384-IhSDZYmRP7/fZtdN8B/tbQ2sJzXT5LoWSY+N8J/IXt3/7nupNCsvpt0Lv11uFQKx"
     },
     {
       "file": "bitwrench-bccl.umd.min.js",
@@ -594,7 +594,7 @@
       "raw": 89080,
       "gzipped": 30216,
       "sourceMap": true,
-      "integrity": "sha384-pHdYnTt+ZaTCyTcXuFzTL5YiUXUJWf5HYUKUvxnsJgvdtwXwPeLDpLcSTsmsHjR/"
+      "integrity": "sha384-2c9fNY2fqF6Hz+6Z5f452bCf9aOsl+0FDq1XvqfMqeEvcMGV0tNzyzYEmeSxSk/R"
     },
     {
       "file": "bitwrench-util-color.umd.min.js",
@@ -638,7 +638,7 @@
       "raw": 175136,
       "gzipped": 48155,
       "sourceMap": true,
-      "integrity": "sha384-coKZs3fW/7n4nd3/x340e47hj3f1UM9gU56/yBzN+QJReqALSexstO0Sk9Mgb3+J"
+      "integrity": "sha384-udKCWhRTjL4Ey1HAXez4uz5qdT3VHUJAtaF3HNpIX6jzH9jBVpEJpDccJrSRfKkv"
     }
   ]
 }

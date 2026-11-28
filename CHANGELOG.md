@@ -104,6 +104,52 @@ release are the maintainer's.
   release instead of duplicating or skipping parts of it. Recovery is
   `gh run rerun`; RELEASE-PROCEDURE.md describes each failure and its path.
 
+### Site
+
+- **Every page describes itself to crawlers and link previews.** The 30
+  pages under `pages/` and the two under `blog/` mount their content with
+  `bw.DOM` at load time, and until now the static HTML a non-rendering
+  crawler sees held a `<title>` and about thirty bytes of text; two pages had
+  a description, none had a canonical URL or a social card, and a shared link
+  showed a bare title. Each page now carries a hand-written description, a
+  canonical URL, Open Graph and Twitter card tags in its `<head>`, and its
+  hero (the h1 and the lead sentence) in static HTML before `#app`; the rest
+  of the page mounts as before, with the same words, so nothing is written
+  twice. Bitwrench composes with HTML in either direction, and this is the
+  direction that lets Slack, LinkedIn, Mastodon and the LLM crawlers read the
+  page. The generated API reference gets the same treatment from
+  `tools/build-api-reference.js`, which also stops pointing its favicon at
+  `/images/` (wrong under `/bitwrench/`).
+- **`sitemap.xml` and `robots.txt`, generated.** `tools/build-sitemap.js`
+  (in `npm run build:generated`) lists every page under `pages/` and `blog/`
+  whose head does not say `noindex`. The dev pages (`self-load-test`,
+  `state-debug`, `src-sizes`), the superseded `09-builds` (canonical to
+  Downloads) and the draft blog post opt out in their own heads. On a project
+  Pages site crawlers read `robots.txt` from the origin root, so the copy
+  here takes effect when it is also placed in a `deftio.github.io`
+  repository or the site has its own domain; the per-page tags do the work
+  regardless, and the sitemap can be submitted to a search console as is.
+- **A social card, rendered by bitwrench.** `images/bitwrench-social-card.png`
+  (1200 x 630) is a TACO styled with `bw.css` from the default palette and
+  screenshotted by the Playwright chromium the e2e suite already uses
+  (`npm run build:social-card`, run by hand; the PNG is committed). Every
+  page's `og:image` points at it.
+- **A `404.html`**, a canonical on the root redirect page, and three stray
+  files removed from the repository root (`report.txt`,
+  `quick-test-summary.js`, `instr_tmp/`), which GitHub Pages was serving.
+  `report.txt` came back within minutes: the doc-examples test runs every
+  code block in `docs/` against the real `bw` in Node, where
+  `bw.saveClientFile` writes to the working directory, and the File I/O
+  sample in `thinking-in-bitwrench.md` saves a `report.txt`. The test now
+  stubs the save verbs while the blocks run and fails if a run leaves
+  anything new in the repository root, whatever wrote it; it failed on the
+  old tree.
+- **`test/bitwrench_test_site_pages.js` holds all of it:** description
+  length, canonical under the site root, Open Graph tags that agree with the
+  head, a static h1 and lead on every indexable page, the sitemap listing
+  exactly the indexable pages, and `robots.txt` naming the sitemap and the
+  source directories. 164 checks; 126 failed on the tree before this change.
+
 ## v2.1.16 (2026-11-23)
 The two-file page (lean plus the component file) renders, which it had not
 done in any published 2.1.x; the server client gains the three wire verbs it

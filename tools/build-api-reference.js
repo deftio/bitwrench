@@ -420,17 +420,22 @@ const quickNav = {
 };
 
 // App content TACO (mounted client-side via bw.DOM)
+// The page header is static HTML (see headerHTML below) so crawlers that do
+// not run scripts still read the h1 and lead; everything else mounts here.
+const headerHTML = bw.html({
+  t: 'div', a: { class: 'page-header' }, c: {
+    t: 'div', a: { class: 'content-container wide', style: 'padding-top:0;padding-bottom:0' }, c: [
+      { t: 'h1', c: 'API Reference' },
+      { t: 'p', a: { class: 'subtitle' },
+        c: totalEntries + ' functions across ' + orderedCategories.length + ' categories, with parameters, return values and examples from the source JSDoc.' }
+    ]
+  }
+});
+const DESCRIPTION = 'Complete bitwrench API reference: every function with parameters, return values and examples, generated from the source JSDoc.';
+const PAGE_URL = 'https://deftio.github.io/bitwrench/pages/08-api-reference.html';
+
 const appContent = {
   t: 'div', c: [
-    // Header
-    { t: 'div', a: { class: 'page-header' }, c: {
-      t: 'div', a: { class: 'content-container wide', style: 'padding-top:0;padding-bottom:0' }, c: [
-        { t: 'h1', c: 'API Reference' },
-        { t: 'p', a: { class: 'subtitle' },
-          c: totalEntries + ' functions across ' + orderedCategories.length + ' categories' }
-      ]
-    }},
-
     // Main content
     { t: 'div', a: { class: 'content-container wide' }, c: [
       // Intro + quick nav
@@ -605,13 +610,27 @@ const html = `<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bitwrench - API Reference</title>
-  <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+  <meta name="description" content="${DESCRIPTION}">
+  <link rel="canonical" href="${PAGE_URL}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bitwrench.js">
+  <meta property="og:title" content="Bitwrench - API Reference">
+  <meta property="og:description" content="${DESCRIPTION}">
+  <meta property="og:url" content="${PAGE_URL}">
+  <meta property="og:image" content="https://deftio.github.io/bitwrench/images/bitwrench-social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="bitwrench.js: build web UIs from plain JavaScript objects">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   <script src="../dist/bitwrench.umd.min.js"><\/script>
   <script src="shared-nav.js"><\/script>
   <script src="site.js"><\/script>
 </head>
 <body>
   <div id="example-nav"></div>
+
+  ${headerHTML}
   <div id="app"></div>
 
   <script>

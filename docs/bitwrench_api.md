@@ -5,7 +5,7 @@
 | Field | Value |
 |-------|-------|
 | Version | 2.1.17 |
-| Generated | 2026-11-23 |
+| Generated | 2026-11-25 |
 | Total APIs | 172 |
 | Categories | 23 |
 | bitwrench.js | 5776 lines |

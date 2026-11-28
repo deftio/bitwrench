@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bitwrench - Styling</title>
+  <meta name="description" content="Where bitwrench styles come from: generated structural CSS, utility classes as JavaScript objects, and dynamic theming from seed colors.">
+  <link rel="canonical" href="https://deftio.github.io/bitwrench/pages/03-styling.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bitwrench.js">
+  <meta property="og:title" content="Bitwrench - Styling">
+  <meta property="og:description" content="Where bitwrench styles come from: generated structural CSS, utility classes as JavaScript objects, and dynamic theming from seed colors.">
+  <meta property="og:url" content="https://deftio.github.io/bitwrench/pages/03-styling.html">
+  <meta property="og:image" content="https://deftio.github.io/bitwrench/images/bitwrench-social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="bitwrench.js: build web UIs from plain JavaScript objects">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   <script src="../dist/bitwrench.umd.min.js"></script>
   <script src="shared-nav.js"></script>
@@ -13,6 +25,13 @@
 </head>
 <body>
   <div id="example-nav"></div>
+
+  <div class="bw_site_pages_header">
+    <div style="padding-top: 0; padding-bottom: 0;" class="content-container wide">
+      <h1>Styling</h1>
+      <p class="subtitle">Where bitwrench styles come from, utility CSS as JavaScript objects, and dynamic theming.</p>
+    </div>
+  </div>
   <div id="app"></div>
 
   <script>
@@ -266,17 +285,6 @@
     // =========================================================================
     var page = {
       t: 'div', c: [
-        // Hero header
-        {
-          t: 'div', a: { class: 'bw_site_pages_header' },
-          c: {
-            t: 'div', a: { class: 'content-container wide', style: 'padding-top: 0; padding-bottom: 0;' },
-            c: [
-              { t: 'h1', c: 'Styling' },
-              { t: 'p', a: { class: 'subtitle' }, c: 'Where bitwrench styles come from, utility CSS as JavaScript objects, and dynamic theming.' }
-            ]
-          }
-        },
         // Content sections
         {
           t: 'div', a: { class: 'content-container wide' },
