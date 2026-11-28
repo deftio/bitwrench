@@ -3,7 +3,7 @@
 All notable changes to bitwrench are documented here.
 Versions correspond to git tags and npm releases.
 
-## v2.1.17 (unreleased)
+## v2.1.17 (2026-11-28)
 The CodeQL scan that GitHub runs after a push to `main` now also runs on the
 developer's machine before the release, with the same engine, query suite and
 configuration, and the release refuses to proceed on a finding that is not

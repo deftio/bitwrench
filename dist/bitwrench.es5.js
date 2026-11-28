@@ -193,7 +193,7 @@
     version: '2.1.17',
     name: 'bitwrench',
     license: 'BSD-2-Clause',
-    buildDate: '2026-11-25'
+    buildDate: '2026-11-28'
   };
 
   /**
